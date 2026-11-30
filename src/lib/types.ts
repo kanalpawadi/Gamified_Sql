@@ -115,7 +115,26 @@ export interface PoolQuestion {
 
 // 'fixed'  → every student answers internal_tests.questions
 // 'random' → each student gets their own set picked from the bundle at start
-export type InternalTestMode = 'fixed' | 'random';
+// 'chit'   → (external tests) each student gets one of Mam's chits, rotated
+export type InternalTestMode = 'fixed' | 'random' | 'chit';
+
+// 'internal' → Internal Tests tab; 'external' → External Tests tab (chits)
+export type InternalTestCategory = 'internal' | 'external';
+
+// One chit of an external test (Mam-only): a problem + its fixed questions.
+export interface TestChit {
+  id: string;
+  title: string;
+  statement: string;
+  questions: InternalTestQuestion[];
+}
+
+// The chit copied onto a student's attempt (questions live in attempt.questions).
+export interface AttemptChit {
+  id: string;
+  title: string;
+  statement: string;
+}
 
 export interface InternalTest {
   id: string;
@@ -129,6 +148,7 @@ export interface InternalTest {
   published: boolean;
   results_released: boolean;
   mode: InternalTestMode;
+  category?: InternalTestCategory;    // missing before migration 0012 → 'internal'
   question_count: number | null;      // random: questions per student
   marks_per_question: number | null;  // random: marks for each question
   created_at: string;
@@ -141,7 +161,8 @@ export interface InternalTestAttempt {
   user_id: string;
   attempt_no: number;
   answers: Record<string, string>;
-  questions: InternalTestQuestion[] | null; // this student's set (random tests)
+  questions: InternalTestQuestion[] | null; // this student's set (random / chit tests)
+  chit?: AttemptChit | null;                // the chit this student got (chit tests)
   started_at: string;
   deadline_at: string | null;
   submitted_at: string | null;

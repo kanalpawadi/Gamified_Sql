@@ -2289,3 +2289,55 @@ button.lab-card { border-width: 1px; }
 .itest-pool-row textarea { field-sizing: content; min-height: 34px; resize: vertical; }
 .itest-sample { margin: 8px 0 0; padding-left: 22px; line-height: 1.7; }
 .itest-note-warn { background: var(--error-10); border-color: var(--error-30); }
+
+/* ── External Tests (chit workbench) ──────────────────────────────────────── */
+.xt-grid { display: grid; grid-template-columns: minmax(280px, 2fr) 3fr; gap: 16px; align-items: start; }
+@media (max-width: 960px) { .xt-grid { grid-template-columns: 1fr; } }
+.xt-left, .xt-right { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.xt-statement { white-space: pre-wrap; }
+.xt-qlist { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.xt-qlist button {
+  width: 100%; display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: start; text-align: left;
+  padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--panel);
+  font: inherit; color: var(--ink); cursor: pointer;
+}
+.xt-qlist button:hover { border-color: var(--primary-20); }
+.xt-qlist li.active button { border-color: var(--primary); background: var(--primary-10); }
+.xt-qno { font-weight: 700; color: var(--primary); }
+.xt-qtext { font-size: 0.88rem; line-height: 1.45; }
+.xt-qmarks { font-size: 0.75rem; color: var(--muted); white-space: nowrap; }
+.xt-tables { display: flex; flex-direction: column; gap: 6px; }
+.xt-table { border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.xt-table-head {
+  width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  padding: 6px 10px; background: none; border: 0; font: inherit; font-weight: 600; color: var(--ink); cursor: pointer;
+}
+.xt-cols { list-style: none; margin: 0; padding: 4px 10px 8px 26px; display: flex; flex-direction: column; gap: 3px; }
+.xt-cols li { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 0.84rem; }
+.xt-badge { font-size: 0.66rem; font-weight: 700; padding: 0 6px; border-radius: 999px; background: var(--gold-10); border: 1px solid var(--gold-30); }
+.xt-badge-fk { background: var(--primary-10); border-color: var(--primary-20); color: var(--primary); }
+.xt-badge-nn { background: none; border-color: var(--border-strong); color: var(--muted); }
+.xt-tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+.xt-tab {
+  padding: 6px 12px; border: 1px solid var(--border-strong); border-radius: 999px; background: var(--panel);
+  font: inherit; font-size: 0.82rem; font-weight: 600; color: var(--muted); cursor: pointer;
+}
+.xt-tab:hover { border-color: var(--primary); color: var(--primary); }
+.xt-tab.done { background: var(--success-10); border-color: var(--success-30); color: var(--success); }
+.xt-tab.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+.xt-qbanner { padding: 10px 14px; border-bottom: 1px solid var(--border); background: var(--primary-10); }
+.xt-toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 10px 12px; border-top: 1px solid var(--border); }
+.xt-output { display: flex; flex-direction: column; gap: 8px; max-height: 460px; overflow: auto; }
+.xt-out { border-left: 3px solid var(--success); padding: 2px 0 2px 10px; }
+.xt-out-error { border-left-color: var(--error); }
+.xt-out-plsql { border-left-color: var(--gold); }
+.xt-out-head { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; font-size: 0.84rem; }
+.xt-out-icon { font-weight: 700; color: var(--success); }
+.xt-out-error .xt-out-icon, .xt-out-error .xt-out-msg { color: var(--error); }
+.xt-out-plsql .xt-out-icon { color: var(--gold); }
+.xt-out-no { color: var(--muted); font-variant-numeric: tabular-nums; }
+.xt-out-sql { font-family: var(--font-code); font-size: 0.78rem; color: var(--muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.xt-out-msg { font-weight: 600; }
+.xt-out-hint { margin: 2px 0 0; color: var(--muted); }
+.xt-out-grid { margin-top: 6px; overflow: auto; max-height: 280px; }
+.xt-chit-q { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border-strong); }

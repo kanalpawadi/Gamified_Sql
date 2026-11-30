@@ -18,7 +18,7 @@ import { InternalTestsTab } from './InternalTestsTab';
 
 export function MamDashboard() {
   const { profile, signOut } = useAuth();
-  const [tab, setTab] = useState<'students' | 'approvals' | 'submissions' | 'labs' | 'tests'>('students');
+  const [tab, setTab] = useState<'students' | 'approvals' | 'submissions' | 'labs' | 'tests' | 'external'>('students');
   const [pendingCount, setPendingCount] = useState<number>(0);
 
   const checkPendingCount = useCallback(async () => {
@@ -68,6 +68,12 @@ export function MamDashboard() {
           >
             📝 Internal Tests
           </button>
+          <button
+            className={`btn btn-sm ${tab === 'external' ? 'btn-gold' : 'btn-ghost-inv'}`}
+            onClick={() => setTab('external')}
+          >
+            🎫 External Tests
+          </button>
           <button className="btn btn-ghost-inv btn-sm" onClick={signOut}>Sign out</button>
         </div>
       </header>
@@ -81,8 +87,10 @@ export function MamDashboard() {
           <LabSubmissionsTab />
         ) : tab === 'labs' ? (
           <LabsTab mamId={profile!.id} />
+        ) : tab === 'external' ? (
+          <InternalTestsTab key="external" category="external" />
         ) : (
-          <InternalTestsTab />
+          <InternalTestsTab key="internal" />
         )}
       </main>
     </>

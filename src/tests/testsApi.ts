@@ -1,7 +1,7 @@
 import { supabase } from '../lib/supabaseClient';
 import type {
-  InternalTest, InternalTestAttempt, InternalTestGrade, InternalTestMode, InternalTestQuestion,
-  PoolQuestion, Profile,
+  InternalTest, InternalTestAttempt, InternalTestCategory, InternalTestGrade, InternalTestMode,
+  InternalTestQuestion, PoolQuestion, Profile, TestChit,
 } from '../lib/types';
 import { labAssignedToSection } from '../labs/labsApi';
 
@@ -11,16 +11,29 @@ function sumMarks(questions: InternalTestQuestion[]): number {
   return questions.reduce((n, q) => n + (Number(q.marks) || 0), 0);
 }
 
-/** Questions per student. */
+/** Which tab a test belongs to (tests made before migration 0012 are internal). */
+export function categoryOf(test: InternalTest): InternalTestCategory {
+  return test.category === 'external' ? 'external' : 'internal';
+}
+
+/** Questions per student (chit tests: depends on the chit — returns 0). */
 export function testQuestionCount(test: InternalTest): number {
+  if (test.mode === 'chit') return 0;
   return test.mode === 'random' ? test.question_count ?? 0 : test.questions.length;
 }
 
-/** Total marks a student can score. */
+/** Total marks a student can score (chit tests: depends on the chit — returns 0). */
 export function testMaxScore(test: InternalTest): number {
+  if (test.mode === 'chit') return 0;
   return test.mode === 'random'
     ? (test.question_count ?? 0) * (Number(test.marks_per_question) || 0)
     : sumMarks(test.questions);
+}
+
+/** Short "10 Qs · 50 marks" style label for cards / headers. */
+export function testSizeLabel(test: InternalTest): string {
+  if (test.mode === 'chit') return 'One chit per student';
+  return `${testQuestionCount(test)} Qs${test.mode === 'random' ? ' per student' : ''} · ${testMaxScore(test)} marks`;
 }
 
 /** The questions this attempt answers: the student's own set for random tests. */
@@ -47,7 +60,9 @@ export function isAttemptClosed(a: InternalTestAttempt, now = Date.now()): boole
 
 // ── Student-facing ─────────────────────────────────────────────────────────
 
-export async function listStudentTests(section: string | null, isApproved: boolean): Promise<InternalTest[]> {
+export async function listStudentTests(
+  section: string | null, isApproved: boolean, category: InternalTestCategory = 'internal',
+): Promise<InternalTest[]> {
   if (!isApproved) return [];
   const { data, error } = await supabase
     .from('internal_tests')
@@ -55,7 +70,9 @@ export async function listStudentTests(section: string | null, isApproved: boole
     .eq('published', true)
     .order('created_at', { ascending: false });
   if (error) { console.error('listStudentTests:', error.message); return []; }
-  return (data as InternalTest[]).filter((t) => labAssignedToSection(t.target_sections, section));
+  return (data as InternalTest[])
+    .filter((t) => categoryOf(t) === category)
+    .filter((t) => labAssignedToSection(t.target_sections, section));
 }
 
 export async function getMyTestState(userId: string): Promise<{
@@ -116,6 +133,17 @@ export interface TestDraft {
   mode: InternalTestMode;
   question_count: number | null;
   marks_per_question: number | null;
+  category?: InternalTestCategory;   // only sent for external tests (column added in 0012)
+}
+
+export async function getTestChits(testId: string): Promise<TestChit[]> {
+  const { data, error } = await supabase
+    .from('internal_test_chits')
+    .select('chits')
+    .eq('test_id', testId)
+    .maybeSingle();
+  if (error) console.error('getTestChits:', error.message);
+  return (data?.chits as TestChit[]) ?? [];
 }
 
 export async function getTestPool(testId: string): Promise<PoolQuestion[]> {
@@ -215,13 +243,13 @@ export function pickSampleSet(pool: PoolQuestion[], count: number): PoolQuestion
   return picked;
 }
 
-export async function listAllTests(): Promise<InternalTest[]> {
+export async function listAllTests(category: InternalTestCategory = 'internal'): Promise<InternalTest[]> {
   const { data, error } = await supabase
     .from('internal_tests')
     .select('*')
     .order('created_at', { ascending: false });
   if (error) { console.error('listAllTests:', error.message); return []; }
-  return data as InternalTest[];
+  return (data as InternalTest[]).filter((t) => categoryOf(t) === category);
 }
 
 export async function getTestKey(testId: string): Promise<Record<string, string>> {
@@ -236,6 +264,7 @@ export async function getTestKey(testId: string): Promise<Record<string, string>
 
 export async function saveTest(
   draft: TestDraft, answers: Record<string, string>, existingId?: string, pool?: PoolQuestion[],
+  chits?: TestChit[],
 ): Promise<{ id?: string; error?: string }> {
   let id = existingId;
   if (id) {
@@ -255,6 +284,12 @@ export async function saveTest(
       .upsert({ test_id: id, questions: pool ?? [] }, { onConflict: 'test_id' });
     if (poolErr) return { error: `Test saved but question bundle failed: ${poolErr.message}` };
     return { id };
+  }
+  if (draft.mode === 'chit') {
+    const { error: chitErr } = await supabase
+      .from('internal_test_chits')
+      .upsert({ test_id: id, chits: chits ?? [] }, { onConflict: 'test_id' });
+    if (chitErr) return { error: `Test saved but chits failed: ${chitErr.message}` };
   }
   const { error: keyErr } = await supabase
     .from('internal_test_keys')
@@ -388,18 +423,21 @@ export function exportTestResultsCSV(test: InternalTest, rows: TestResultRow[]) 
   // Per-question columns by position (random tests give each student a different set).
   const n = Math.max(testQuestionCount(test), ...rows.map((r) => questionsOf(test, r.latest).length));
   const qHeaders = Array.from({ length: n }, (_, i) => `Q${i + 1}`);
-  const headers = ['Student Name', 'PRN', 'Section', 'Status', 'Attempts', ...qHeaders,
-    `Score (/${testMaxScore(test)})`, 'Percentage', 'Reviewed'];
+  const chitCol = test.mode === 'chit' ? ['Chit'] : [];
+  const headers = ['Student Name', 'PRN', 'Section', ...chitCol, 'Status', 'Attempts', ...qHeaders,
+    test.mode === 'chit' ? 'Score' : `Score (/${testMaxScore(test)})`, 'Max', 'Percentage', 'Reviewed'];
   const lines = rows.map((r) => {
     const g = r.grade;
     const status = !r.latest ? 'Not attempted' : !isAttemptClosed(r.latest) ? 'In progress' : 'Submitted';
     return [
-      r.student.full_name, r.student.prn ?? '', r.student.class_section ?? '', status, String(r.attempts.length),
+      r.student.full_name, r.student.prn ?? '', r.student.class_section ?? '',
+      ...(test.mode === 'chit' ? [r.latest?.chit?.title ?? ''] : []),
+      status, String(r.attempts.length),
       ...Array.from({ length: n }, (_, i) => {
         const q = questionsOf(test, r.latest)[i];
         return q && g && g.final_marks[q.id] != null ? `${g.final_marks[q.id]}/${q.marks}` : '';
       }),
-      g ? String(g.score) : '', g ? `${g.percent}%` : '', g?.reviewed_at ? 'Yes' : 'No',
+      g ? String(g.score) : '', g ? String(g.max_score) : '', g ? `${g.percent}%` : '', g?.reviewed_at ? 'Yes' : 'No',
     ];
   });
   const csv = [headers, ...lines]
@@ -414,4 +452,103 @@ export function exportTestResultsCSV(test: InternalTest, rows: TestResultRow[]) 
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
+}
+
+// ── Chit parsing (External Tests) ──────────────────────────────────────────
+
+/** A chit while Mam edits it: questions carry the model answer (saved to the key). */
+export interface ChitDraft {
+  id: string;
+  title: string;
+  statement: string;
+  questions: { id: string; prompt: string; marks: number; reference: string }[];
+}
+
+const CHIT_HEAD = /^\s*(?:#{1,6}\s*)?\**\s*(?:chit|cheat|slip|set|question|problem|exercise|experiment)\s*(?:no\.?|number)?(?:\s+|\s*[-:.#]\s*|(?=\d))(\d{1,3}|[a-z])\b\s*[:.)\-–—]*\s*(.*?)\**\s*$/i;
+const TASK_LINE = /^\s*(?:\(\s*(?:\d{1,2}|[a-z]|[ivx]{1,4})\s*\)|(?:q\s*)?(?:\d{1,2}|[a-z]|[ivx]{1,4})\s*[.):\]])\s+/i;
+const TASK_BULLET = /^\s*[-*•●▪]\s+/;
+const ANSWER_LINE = /^\s*(?:answer|ans|solution|model\s+answer|correct\s+(?:query|answer))\s*[:\-–]\s*(.*)$/i;
+const TASKS_HEADING = /^\s*(?:questions?|tasks?|queries|perform\s+the\s+following.*|answer\s+the\s+following.*)\s*:?\s*$/i;
+const MARKS_TAIL = /\s*[[(]\s*(\d+(?:\.\d+)?)\s*(?:m|mks?|marks?)?\s*[\])]\s*$/i;
+
+/**
+ * Parses Mam's pasted chits:
+ *   Chit 1: Library            (also "Question 3", "Slip 2", "Set A")
+ *   <problem statement / schema description lines…>
+ *   1. Create the tables …  [5]   (numbered, lettered or bulleted; "[5]" = marks)
+ *   Answer: CREATE TABLE …        (optional model answer, may span lines)
+ *   2. List all books …
+ * Text before the first numbered line is the chit's problem statement.
+ */
+export function parseChits(text: string, defaultMarks: number): ChitDraft[] {
+  const chits: ChitDraft[] = [];
+  let chit: ChitDraft | null = null;
+  let mode: 'statement' | 'task' | 'answer' = 'statement';
+  const statement: string[] = [];
+
+  const finishStatement = () => {
+    if (chit && statement.length) chit.statement = statement.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+    statement.length = 0;
+  };
+  const startChit = (title: string) => {
+    finishStatement();
+    chit = { id: crypto.randomUUID(), title: title.trim(), statement: '', questions: [] };
+    chits.push(chit);
+    mode = 'statement';
+  };
+
+  for (const line of text.split(/\r?\n/)) {
+    const head = line.match(CHIT_HEAD);
+    if (head && !(mode === 'answer' && /^\s*(select|insert|update|delete|create)/i.test(line))) {
+      startChit(head[2] ? head[2] : `Chit ${head[1].toUpperCase()}`);
+      if (!head[2]) chit!.title = `Chit ${head[1].toUpperCase()}`;
+      continue;
+    }
+    if (!chit) {
+      if (!line.trim()) continue;
+      startChit(`Chit ${chits.length + 1}`);
+    }
+    const c = chit!;
+    const ans = line.match(ANSWER_LINE);
+    if (ans && c.questions.length) {
+      mode = 'answer';
+      const q = c.questions[c.questions.length - 1];
+      q.reference = [q.reference, ans[1]].filter(Boolean).join('\n');
+      continue;
+    }
+    const isTask = TASK_LINE.test(line) || (mode === 'task' && TASK_BULLET.test(line));
+    if (isTask) {
+      if (mode === 'statement') finishStatement();
+      let prompt = line.replace(TASK_LINE, '').replace(TASK_BULLET, '').trim();
+      let marks = defaultMarks;
+      const m = prompt.match(MARKS_TAIL);
+      if (m) { marks = Number(m[1]); prompt = prompt.replace(MARKS_TAIL, '').trim(); }
+      c.questions.push({ id: crypto.randomUUID(), prompt, marks, reference: '' });
+      mode = 'task';
+      continue;
+    }
+    if (mode === 'statement') {
+      if (TASKS_HEADING.test(line)) { finishStatement(); mode = 'task'; continue; }
+      statement.push(line);
+    } else if (mode === 'task') {
+      if (!line.trim() || TASKS_HEADING.test(line)) continue;
+      const q = c.questions[c.questions.length - 1];
+      if (!q) { statement.push(line); continue; }
+      let extra = line.trim();
+      const m = extra.match(MARKS_TAIL);
+      if (m) { q.marks = Number(m[1]); extra = extra.replace(MARKS_TAIL, '').trim(); }
+      q.prompt = `${q.prompt} ${extra}`.trim();
+    } else {
+      const q = c.questions[c.questions.length - 1];
+      q.reference = q.reference ? `${q.reference}\n${line}` : line;
+    }
+  }
+  finishStatement();
+  for (const c of chits) for (const q of c.questions) q.reference = q.reference.trim();
+  // Text before the first chit (e.g. the exam's title line) has no questions — drop it.
+  return chits.filter((c) => c.questions.length > 0);
+}
+
+export function chitTotal(c: { questions: { marks: number }[] }): number {
+  return c.questions.reduce((n, q) => n + (Number(q.marks) || 0), 0);
 }

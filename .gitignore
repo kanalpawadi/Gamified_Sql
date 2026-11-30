@@ -27,3 +27,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Exam chits with answer keys (paste into the app; keep out of the repo)
+chits/

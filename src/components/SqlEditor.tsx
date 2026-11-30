@@ -9,11 +9,14 @@ export function SqlEditor({
   onChange,
   onExecute,
   disableCopyPaste = false,
+  selectionRef,
 }: {
   value: string;
   onChange: (v: string) => void;
   onExecute: () => void;
   disableCopyPaste?: boolean;
+  /** Optional: filled with a getter for the currently selected text ('' if none). */
+  selectionRef?: { current: (() => string) | null };
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
@@ -89,6 +92,13 @@ export function SqlEditor({
 
     const view = new EditorView({ state, parent: containerRef.current });
     viewRef.current = view;
+    if (selectionRef) {
+      selectionRef.current = () => {
+        const v = viewRef.current;
+        if (!v) return '';
+        return v.state.selection.ranges.map((r) => v.state.sliceDoc(r.from, r.to)).join('\n');
+      };
+    }
 
     const el = containerRef.current;
     const blockEvent = (e: Event) => {

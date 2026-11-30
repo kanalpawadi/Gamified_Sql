@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { InternalTest, InternalTestAttempt, InternalTestGrade } from '../lib/types';
+import type { InternalTest, InternalTestAttempt, InternalTestCategory, InternalTestGrade } from '../lib/types';
 import { SqlEditor } from '../components/SqlEditor';
 import { CopyGuard } from '../components/CopyGuard';
 import { LeetCodeSchemaView } from '../components/LeetCodeSchemaView';
+import { ChitWorkspace, SETUP_KEY } from './ChitWorkspace';
 import {
   listStudentTests, getMyTestState, startTest, saveTestAnswers, isAttemptClosed, testMaxScore,
-  testQuestionCount, questionsOf,
+  testQuestionCount, questionsOf, testSizeLabel,
 } from './testsApi';
 
 const STARTER = '-- Write your answer here\n\n';
@@ -26,12 +27,15 @@ export function InternalTestsSection({
   section,
   isApproved,
   onFocusChange,
+  category = 'internal',
 }: {
   userId: string;
   section: string | null;
   isApproved: boolean;
   onFocusChange?: (focused: boolean) => void; // parent hides its tab bar while a test/result is open
+  category?: InternalTestCategory;            // 'external' → External Tests (chits)
 }) {
+  const external = category === 'external';
   const [tests, setTests] = useState<InternalTest[] | null>(null);
   const [state, setState] = useState<Awaited<ReturnType<typeof getMyTestState>> | null>(null);
   const [running, setRunning] = useState<{ test: InternalTest; attempt: InternalTestAttempt; serverNow: string } | null>(null);
@@ -41,10 +45,10 @@ export function InternalTestsSection({
   const [error, setError] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
-    const [list, st] = await Promise.all([listStudentTests(section, isApproved), getMyTestState(userId)]);
+    const [list, st] = await Promise.all([listStudentTests(section, isApproved, category), getMyTestState(userId)]);
     setTests(list);
     setState(st);
-  }, [section, isApproved, userId]);
+  }, [section, isApproved, userId, category]);
 
   useEffect(() => { refresh(); }, [refresh]);
   useEffect(() => { onFocusChange?.(Boolean(running || viewing)); }, [running, viewing, onFocusChange]);
@@ -84,7 +88,15 @@ export function InternalTestsSection({
             <div className="card-header"><span aria-hidden>📝</span> Start “{confirmStart.title}”?</div>
             <div className="card-body">
               <ul className="itest-rules">
-                <li>{testQuestionCount(confirmStart)} question(s), {testMaxScore(confirmStart)} marks in total.</li>
+                {confirmStart.mode === 'chit' ? (
+                  <>
+                    <li>You get <strong>one chit</strong> (a problem with its questions). Other students may get a different chit.</li>
+                    <li><strong>No schema is given.</strong> Create your own tables and sample data, then write each answer. You can run your SQL to check it, like MySQL Workbench.</li>
+                    <li>PL/SQL blocks are saved but cannot run in the browser — your teacher checks them from your code.</li>
+                  </>
+                ) : (
+                  <li>{testQuestionCount(confirmStart)} question(s), {testMaxScore(confirmStart)} marks in total.</li>
+                )}
                 {confirmStart.mode === 'random' && <li>Your questions are picked at random — other students get different questions.</li>}
                 <li>{confirmStart.duration_minutes
                   ? <>You have <strong>{confirmStart.duration_minutes} minutes</strong>. The timer keeps running even if you close the page, and the test submits automatically when time is up.</>
@@ -106,7 +118,9 @@ export function InternalTestsSection({
 
       <div className="flex items-center justify-between" style={{ gap: 12, flexWrap: 'wrap', marginBottom: 8 }}>
         <p className="text-muted" style={{ margin: 0 }}>
-          Internal tests set by your teacher. Results are published after your teacher reviews them.
+          {external
+            ? 'External tests (lab exam). You get one chit — create your own tables and write the queries. Results are published after your teacher reviews them.'
+            : 'Internal tests set by your teacher. Results are published after your teacher reviews them.'}
         </p>
         <button className="btn btn-ghost btn-sm" onClick={() => { setTests(null); refresh(); }}>↻ Refresh</button>
       </div>
@@ -114,7 +128,7 @@ export function InternalTestsSection({
       {tests === null && <div className="loading-spinner" />}
       {tests && tests.length === 0 && (
         <div className="ledger-card card"><div className="card-body">
-          <p className="text-muted">No internal tests assigned to you right now.</p>
+          <p className="text-muted">No {external ? 'external' : 'internal'} tests assigned to you right now.</p>
         </div></div>
       )}
 
@@ -160,7 +174,7 @@ export function InternalTestsSection({
                 <div className="lab-card-top">
                   {statusEl}
                   <span className="text-xs text-muted">
-                    {testQuestionCount(test)} Qs · {testMaxScore(test)} marks
+                    {testSizeLabel(test)}
                     {test.duration_minutes ? ` · ⏱ ${test.duration_minutes} min` : ''}
                   </span>
                 </div>
@@ -260,12 +274,14 @@ function TestRunner({
     };
   }, [attempt.id]);
 
-  const setAnswer = (v: string) => {
+  const setAnswerFor = (id: string, v: string) => {
     if (finishedRef.current) return;
     dirtyRef.current = true;
     setSaveState('dirty');
-    setAnswers((m) => ({ ...m, [q.id]: v }));
+    setAnswers((m) => ({ ...m, [id]: v }));
   };
+  const setAnswer = (v: string) => setAnswerFor(q.id, v);
+  const isChit = test.mode === 'chit';
 
   const goTo = (i: number) => { persist(false); setQIndex(i); };
 
@@ -325,7 +341,17 @@ function TestRunner({
 
       {error && <div className="auth-error" role="alert" style={{ margin: '8px 0' }}>⚠️ {error}</div>}
 
-      <div className="lab-qnav">
+      {isChit && (
+        <ChitWorkspace
+          chit={attempt.chit}
+          questions={questions}
+          answers={answers}
+          setAnswerFor={setAnswerFor}
+          onSave={() => { persist(false); }}
+        />
+      )}
+
+      {!isChit && <div className="lab-qnav">
         {questions.map((tq, i) => (
           <button
             key={tq.id}
@@ -339,9 +365,9 @@ function TestRunner({
         <span className="text-xs text-muted" style={{ marginLeft: 8 }}>
           {questions.length - unanswered}/{questions.length} answered
         </span>
-      </div>
+      </div>}
 
-      {q && (
+      {!isChit && q && (
         <div className="lab-solver-grid">
           <div className="lab-solver-left">
             <CopyGuard className="ledger-card card">
@@ -416,6 +442,17 @@ function ResultView({
           <div className="mam-stat-value">{grade.score} / {grade.max_score}</div><div className="mam-stat-label">Marks</div>
         </div></div>
       </div>
+
+      {attempt.chit && (
+        <div className="ledger-card card" style={{ marginBottom: 12 }}>
+          <div className="card-header"><span aria-hidden>🎫</span> {attempt.chit.title || 'Your chit'}</div>
+          <div className="card-body">
+            {attempt.chit.statement && <p className="problem-statement xt-statement" style={{ marginTop: 0 }}>{attempt.chit.statement}</p>}
+            <div className="text-xs text-muted" style={{ marginBottom: 4 }}>Your tables &amp; data</div>
+            <pre className="itest-code">{(attempt.answers[SETUP_KEY] ?? '').trim() || '— none —'}</pre>
+          </div>
+        </div>
+      )}
 
       {questionsOf(test, attempt).map((q, i) => {
         const m = grade.final_marks[q.id] ?? 0;

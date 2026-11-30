@@ -56,7 +56,7 @@ export async function getSqlJs() {
   return sqlJsPromise;
 }
 
-function registerMySQLFunctions(db: any) {
+export function registerMySQLFunctions(db: any) {
   if (!db || typeof db.create_function !== 'function') return;
 
   // CONCAT(str1, str2, ...)

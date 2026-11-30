@@ -30,7 +30,7 @@ export function LabsSection({
   const [labs, setLabs] = useState<LabExperiment[] | null>(null);
   const [active, setActive] = useState<LabExperiment | null>(null);
   const [passedByLab, setPassedByLab] = useState<Record<string, Set<string>>>({});
-  const [view, setView] = useState<'labs' | 'tests'>('labs');
+  const [view, setView] = useState<LabsView>('labs');
   const [testFocused, setTestFocused] = useState(false);
   const { profile } = useAuth();
 
@@ -75,11 +75,13 @@ export function LabsSection({
     );
   }
 
-  if (view === 'tests' && profile) {
+  if ((view === 'tests' || view === 'external') && profile) {
     return (
       <div className="labs-wrap">
         {!testFocused && <LabsViewTabs view={view} onChange={setView} />}
         <InternalTestsSection
+          key={view}
+          category={view === 'external' ? 'external' : 'internal'}
           userId={profile.id}
           section={section}
           isApproved={isApproved}
@@ -157,7 +159,9 @@ export function LabsSection({
   );
 }
 
-function LabsViewTabs({ view, onChange }: { view: 'labs' | 'tests'; onChange: (v: 'labs' | 'tests') => void }) {
+type LabsView = 'labs' | 'tests' | 'external';
+
+function LabsViewTabs({ view, onChange }: { view: LabsView; onChange: (v: LabsView) => void }) {
   return (
     <div className="itest-tabs" role="tablist">
       <button role="tab" aria-selected={view === 'labs'} className={`btn btn-sm ${view === 'labs' ? 'btn-primary' : 'btn-ghost'}`} onClick={() => onChange('labs')}>
@@ -165,6 +169,9 @@ function LabsViewTabs({ view, onChange }: { view: 'labs' | 'tests'; onChange: (v
       </button>
       <button role="tab" aria-selected={view === 'tests'} className={`btn btn-sm ${view === 'tests' ? 'btn-primary' : 'btn-ghost'}`} onClick={() => onChange('tests')}>
         📝 Internal Tests
+      </button>
+      <button role="tab" aria-selected={view === 'external'} className={`btn btn-sm ${view === 'external' ? 'btn-primary' : 'btn-ghost'}`} onClick={() => onChange('external')}>
+        🎫 External Tests
       </button>
     </div>
   );

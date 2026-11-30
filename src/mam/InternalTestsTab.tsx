@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../auth/AuthContext';
-import type { InternalTest, InternalTestGrade, InternalTestMode, InternalTestQuestion, PoolQuestion } from '../lib/types';
+import type {
+  InternalTest, InternalTestCategory, InternalTestGrade, InternalTestMode, InternalTestQuestion, PoolQuestion,
+} from '../lib/types';
 import { CLASS_SECTIONS } from '../data/sections';
 import { SchemaBlock } from '../components/SchemaBlock';
 import {
@@ -8,8 +10,10 @@ import {
   grantExtraAttempt, forceSubmitAttempt, gradeAttemptWithAI, saveReview, computeScore,
   exportTestResultsCSV, isAttemptClosed, testMaxScore, testQuestionCount, questionsOf,
   getTestPool, parseQuestionBundle, groupByTopic, pickSampleSet,
+  getTestChits, parseChits, chitTotal, testSizeLabel,
 } from '../tests/testsApi';
-import type { TestDraft, TestResultRow } from '../tests/testsApi';
+import type { ChitDraft, TestDraft, TestResultRow } from '../tests/testsApi';
+import { SETUP_KEY } from '../tests/ChitWorkspace';
 
 type Mode =
   | { kind: 'list' }
@@ -17,26 +21,29 @@ type Mode =
   | { kind: 'edit'; test: InternalTest }
   | { kind: 'results'; test: InternalTest };
 
-export function InternalTestsTab() {
+export function InternalTestsTab({ category = 'internal' }: { category?: InternalTestCategory }) {
   const [tests, setTests] = useState<InternalTest[] | null>(null);
   const [mode, setMode] = useState<Mode>({ kind: 'list' });
+  const external = category === 'external';
 
-  const load = useCallback(async () => setTests(await listAllTests()), []);
+  const load = useCallback(async () => setTests(await listAllTests(category)), [category]);
   useEffect(() => { load(); }, [load]);
 
   const toList = () => { setMode({ kind: 'list' }); load(); };
 
-  if (mode.kind === 'new') return <div className="mam-wrap"><TestCreator onSaved={toList} onCancel={toList} /></div>;
-  if (mode.kind === 'edit') return <div className="mam-wrap"><TestCreator existing={mode.test} onSaved={toList} onCancel={toList} /></div>;
+  if (mode.kind === 'new') return <div className="mam-wrap"><TestCreator category={category} onSaved={toList} onCancel={toList} /></div>;
+  if (mode.kind === 'edit') return <div className="mam-wrap"><TestCreator category={category} existing={mode.test} onSaved={toList} onCancel={toList} /></div>;
   if (mode.kind === 'results') return <TestResults test={mode.test} onBack={toList} />;
 
   return (
     <div className="mam-wrap">
       <div className="mam-head">
         <div>
-          <h2>Internal Tests</h2>
+          <h2>{external ? 'External Tests' : 'Internal Tests'}</h2>
           <p className="text-xs text-muted" style={{ marginTop: 2 }}>
-            Set a schema and questions, students answer once, AI grades each answer against the question, you review and release results.
+            {external
+              ? 'Paste your chits; each student gets one chit (rotated so every chit is used evenly), creates their own tables and answers. AI grades with your correct queries, you review and release results.'
+              : 'Set a schema and questions, students answer once, AI grades each answer against the question, you review and release results.'}
           </p>
         </div>
         <div className="flex gap-8">
@@ -48,7 +55,7 @@ export function InternalTestsTab() {
       {tests === null && <div className="loading-spinner" />}
       {tests && tests.length === 0 && (
         <div className="ledger-card card"><div className="card-body">
-          <p className="text-muted">No internal tests yet. Click “New Test” to create one.</p>
+          <p className="text-muted">No {external ? 'external' : 'internal'} tests yet. Click “New Test” to create one.</p>
         </div></div>
       )}
 
@@ -60,11 +67,12 @@ export function InternalTestsTab() {
                 <span className={`pill ${t.published ? 'pill-easy' : 'pill-medium'}`}>{t.published ? 'Published' : 'Draft'}</span>
                 {t.results_released && <span className="pill pill-approved">Results released</span>}
                 {t.mode === 'random' && <span className="pill pill-basic" title="Each student gets a different random set">🎲 Random sets</span>}
+                {t.mode === 'chit' && <span className="pill pill-basic" title="Each student gets one chit">🎫 Chits</span>}
               </div>
               <h3 className="lab-card-title">{t.title}</h3>
               <p className="lab-card-desc">{t.description || <span className="text-muted">No description</span>}</p>
               <p className="text-xs text-muted" style={{ marginBottom: 8 }}>
-                {testQuestionCount(t)} Qs{t.mode === 'random' ? ' per student' : ''} · {testMaxScore(t)} marks · {t.duration_minutes ? `${t.duration_minutes} min` : 'No time limit'}
+                {testSizeLabel(t)} · {t.duration_minutes ? `${t.duration_minutes} min` : 'No time limit'}
                 {' · '}Sections: {t.target_sections.length ? t.target_sections.join(', ') : 'All'}
               </p>
               <div className="flex gap-8" style={{ flexWrap: 'wrap' }}>
@@ -108,7 +116,10 @@ function blankQ(): QDraft {
   return { id: crypto.randomUUID(), prompt: '', marks: 10, reference: '' };
 }
 
-function TestCreator({ existing, onSaved, onCancel }: { existing?: InternalTest; onSaved: () => void; onCancel: () => void }) {
+function TestCreator({ existing, onSaved, onCancel, category = 'internal' }: {
+  existing?: InternalTest; onSaved: () => void; onCancel: () => void; category?: InternalTestCategory;
+}) {
+  const external = category === 'external';
   const [title, setTitle] = useState(existing?.title ?? '');
   const [description, setDescription] = useState(existing?.description ?? '');
   const [schemaSql, setSchemaSql] = useState(existing?.schema_sql ?? DEFAULT_SCHEMA);
@@ -117,7 +128,8 @@ function TestCreator({ existing, onSaved, onCancel }: { existing?: InternalTest;
   const [questions, setQuestions] = useState<QDraft[]>(
     existing?.questions?.length ? existing.questions.map((q) => ({ ...q, reference: '' })) : [blankQ()]
   );
-  const [mode, setMode] = useState<InternalTestMode>(existing?.mode ?? 'fixed');
+  const [mode, setMode] = useState<InternalTestMode>(external ? 'chit' : existing?.mode ?? 'fixed');
+  const [chits, setChits] = useState<ChitDraft[]>([]);
   const [pool, setPool] = useState<PoolQuestion[]>([]);
   const [bundleText, setBundleText] = useState('');
   const [bundleMsg, setBundleMsg] = useState<string | null>(null);
@@ -132,9 +144,17 @@ function TestCreator({ existing, onSaved, onCancel }: { existing?: InternalTest;
   // Load the answer key for an existing test (Mam-only table).
   useEffect(() => {
     if (!existing) return;
-    Promise.all([getTestKey(existing.id), existing.mode === 'random' ? getTestPool(existing.id) : []]).then(([key, p]) => {
+    Promise.all([
+      getTestKey(existing.id),
+      existing.mode === 'random' ? getTestPool(existing.id) : [],
+      existing.mode === 'chit' ? getTestChits(existing.id) : [],
+    ]).then(([key, p, ch]) => {
       setQuestions((qs) => qs.map((q) => ({ ...q, reference: key[q.id] ?? '' })));
       setPool(p);
+      setChits(ch.map((c) => ({
+        ...c,
+        questions: c.questions.map((q) => ({ ...q, reference: key[q.id] ?? '' })),
+      })));
       setKeyLoaded(true);
     });
   }, [existing]);
@@ -154,11 +174,46 @@ function TestCreator({ existing, onSaved, onCancel }: { existing?: InternalTest;
     const common = {
       title: title.trim(),
       description: description.trim(),
-      schema_sql: schemaSql.trim(),
+      schema_sql: mode === 'chit' ? '' : schemaSql.trim(),
       target_sections: sections,
       duration_minutes: dur,
       published: publish,
     };
+
+    if (mode === 'chit') {
+      const clean = chits
+        .map((c, i) => ({
+          ...c,
+          title: c.title.trim() || `Chit ${i + 1}`,
+          statement: c.statement.trim(),
+          questions: c.questions
+            .map((q) => ({ ...q, prompt: q.prompt.trim(), reference: q.reference.trim(), marks: Number(q.marks) }))
+            .filter((q) => q.prompt),
+        }))
+        .filter((c) => c.questions.length > 0);
+      if (clean.length === 0) { setError('Add at least one chit with at least one question.'); return; }
+      const bad = clean.flatMap((c) => c.questions.map((q) => ({ c, q }))).find(({ q }) => !(q.marks > 0));
+      if (bad) { setError(`${bad.c.title}: question “${bad.q.prompt.slice(0, 40)}…” needs marks greater than 0.`); return; }
+      const key = Object.fromEntries(clean.flatMap((c) => c.questions.filter((q) => q.reference).map((q) => [q.id, q.reference])));
+      setSaving(true);
+      const res = await saveTest(
+        { ...common, questions: [], mode: 'chit', question_count: null, marks_per_question: null, category: 'external' },
+        key, existing?.id, undefined,
+        clean.map((c) => ({
+          id: c.id, title: c.title, statement: c.statement,
+          questions: c.questions.map(({ id, prompt, marks }) => ({ id, prompt, marks })),
+        })),
+      );
+      setSaving(false);
+      if (res.error) {
+        setError(/category|internal_test_chits|mode_chk/i.test(res.error)
+          ? `${res.error} — run migration 0012_external_tests.sql in the Supabase SQL Editor first.`
+          : res.error);
+        return;
+      }
+      onSaved();
+      return;
+    }
 
     if (mode === 'random') {
       const cnt = Number(count);
@@ -206,14 +261,14 @@ function TestCreator({ existing, onSaved, onCancel }: { existing?: InternalTest;
 
   return (
     <div className="ledger-card card lab-creator">
-      <div className="card-header"><span aria-hidden>📝</span> {existing ? 'Edit Internal Test' : 'Create Internal Test'}</div>
+      <div className="card-header"><span aria-hidden>{external ? '🎫' : '📝'}</span> {existing ? 'Edit' : 'Create'} {external ? 'External' : 'Internal'} Test</div>
       <div className="card-body">
         {existing?.published && (
           <div className="itest-note">⚠️ This test is published. Avoid changing questions or marks after students have started.</div>
         )}
         <div className="lc-grid">
           <label className="auth-field"><span>Title</span>
-            <input className="auth-input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Internal Test 1 — Constraints & Keys" />
+            <input className="auth-input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={external ? 'e.g. DBMS Lab Exam — External' : 'e.g. Internal Test 1 — Constraints & Keys'} />
           </label>
           <label className="auth-field"><span>Time limit (minutes, blank = no limit)</span>
             <input className="auth-input" type="number" min={1} value={duration} onChange={(e) => setDuration(e.target.value)} placeholder="e.g. 45" />
@@ -239,7 +294,7 @@ function TestCreator({ existing, onSaved, onCancel }: { existing?: InternalTest;
           </div>
         </div>
 
-        <div className="auth-field" style={{ marginTop: 12 }}>
+        {!external && <div className="auth-field" style={{ marginTop: 12 }}>
           <span>Questions</span>
           <div className="itest-mode" role="radiogroup">
             <label className={`itest-mode-opt ${mode === 'fixed' ? 'on' : ''}`}>
@@ -253,9 +308,9 @@ function TestCreator({ existing, onSaved, onCancel }: { existing?: InternalTest;
               <span className="text-xs text-muted">Paste topic-wise questions; each student gets a different set.</span>
             </label>
           </div>
-        </div>
+        </div>}
 
-        <label className="auth-field" style={{ marginTop: 12 }}>
+        {!external && <><label className="auth-field" style={{ marginTop: 12 }}>
           <span>Database schema shown to students (CREATE TABLE …)</span>
           <textarea
             className="auth-input mono"
@@ -270,9 +325,11 @@ function TestCreator({ existing, onSaved, onCancel }: { existing?: InternalTest;
             {showSchema ? 'Hide preview' : 'Preview schema'}
           </button>
           {showSchema && <div style={{ marginTop: 8 }}><SchemaBlock sql={schemaSql} /></div>}
-        </div>
+        </div></>}
 
-        {mode === 'random' ? (
+        {mode === 'chit' ? (
+          <ChitEditor chits={chits} setChits={setChits} loading={!keyLoaded} />
+        ) : mode === 'random' ? (
           <BundleEditor
             pool={pool}
             setPool={(p) => { setPool(p); setSample(null); }}
@@ -459,7 +516,7 @@ function TestResults({ test: initial, onBack }: { test: InternalTest; onBack: ()
           <button className="btn btn-ghost btn-sm" onClick={onBack} style={{ marginBottom: 6 }}>← All tests</button>
           <h2>{test.title} — Results</h2>
           <p className="text-xs text-muted" style={{ marginTop: 2 }}>
-            {testQuestionCount(test)} questions{test.mode === 'random' ? ' per student (random sets)' : ''} · {testMaxScore(test)} marks · {test.duration_minutes ? `${test.duration_minutes} min` : 'no time limit'}
+            {test.mode === 'chit' ? 'One chit per student' : `${testQuestionCount(test)} questions${test.mode === 'random' ? ' per student (random sets)' : ''} · ${testMaxScore(test)} marks`} · {test.duration_minutes ? `${test.duration_minutes} min` : 'no time limit'}
           </p>
         </div>
         <div className="flex gap-8" style={{ flexWrap: 'wrap' }}>
@@ -508,7 +565,7 @@ function TestResults({ test: initial, onBack }: { test: InternalTest; onBack: ()
             <table className="mam-table">
               <thead>
                 <tr>
-                  <th>Name</th><th>PRN</th><th>Section</th><th>Status</th><th>Attempts</th>
+                  <th>Name</th><th>PRN</th><th>Section</th>{test.mode === 'chit' && <th>Chit</th>}<th>Status</th><th>Attempts</th>
                   <th>Score</th><th>%</th><th>Review</th><th>Actions</th>
                 </tr>
               </thead>
@@ -521,6 +578,7 @@ function TestResults({ test: initial, onBack }: { test: InternalTest; onBack: ()
                       <td className="mam-name">{r.student.full_name}</td>
                       <td className="mono">{r.student.prn ?? '—'}</td>
                       <td>{r.student.class_section ?? '—'}</td>
+                      {test.mode === 'chit' && <td>{r.latest?.chit?.title ?? '—'}</td>}
                       <td>
                         <span className={`pill ${st === 'submitted' ? 'pill-easy' : st === 'in_progress' ? 'pill-medium' : 'pill-basic'}`}>
                           {st === 'submitted' ? (r.latest?.auto_submitted ? 'Submitted (auto)' : 'Submitted') : st === 'in_progress' ? 'In progress' : 'Not started'}
@@ -627,6 +685,14 @@ function ReviewModal({
           {!grade?.ai_graded_at && (
             <div className="itest-note">Not AI-graded yet. Run the AI or enter marks yourself.</div>
           )}
+          {row.latest?.chit && (
+            <div className="itest-review-q">
+              <strong>🎫 {row.latest.chit.title}</strong>
+              {row.latest.chit.statement && <p className="text-sm xt-statement" style={{ margin: '4px 0' }}>{row.latest.chit.statement}</p>}
+              <div className="text-xs text-muted">Student's tables &amp; data</div>
+              <pre className="itest-code">{(answers[SETUP_KEY] ?? '').trim() || '— none —'}</pre>
+            </div>
+          )}
           {questions.map((q, i) => {
             const ai = grade?.ai_marks?.[q.id];
             return (
@@ -646,7 +712,7 @@ function ReviewModal({
                     <pre className="itest-code">{(answers[q.id] ?? '').trim() || '— no answer —'}</pre>
                   </div>
                   {test.mode !== 'random' && <div>
-                    <div className="text-xs text-muted">Model answer (not used by AI)</div>
+                    <div className="text-xs text-muted">{test.mode === 'chit' ? 'Correct query (used by AI)' : 'Model answer (not used by AI)'}</div>
                     <pre className="itest-code">{answerKey[q.id]?.trim() || '— none —'}</pre>
                   </div>}
                 </div>
@@ -823,6 +889,138 @@ function StatBox({ label, value }: { label: string; value: number | string }) {
         <div className="mam-stat-value">{value}</div>
         <div className="mam-stat-label">{label}</div>
       </div>
+    </div>
+  );
+}
+
+// ── Chit editor (External Tests) ───────────────────────────────────────────
+
+const CHIT_EXAMPLE = `Chit 1: Library Management
+A library keeps books and members. Book(book_id, title, author, price), Member(member_id, name, city).
+1. Create both tables with suitable primary keys and NOT NULL constraints. [5]
+Answer: CREATE TABLE book (book_id INT PRIMARY KEY, title VARCHAR(50) NOT NULL, author VARCHAR(50), price DECIMAL(8,2));
+2. Insert 5 records into each table. [5]
+3. Display all books costing more than 500. [5]
+Answer: SELECT * FROM book WHERE price > 500;
+
+Chit 2: Employee
+...`;
+
+function ChitEditor({ chits, setChits, loading }: {
+  chits: ChitDraft[];
+  setChits: (c: ChitDraft[]) => void;
+  loading: boolean;
+}) {
+  const [text, setText] = useState('');
+  const [defaultMarks, setDefaultMarks] = useState('5');
+  const [message, setMessage] = useState<string | null>(null);
+  const [open, setOpen] = useState<string | null>(null);
+
+  const read = (append: boolean) => {
+    const parsed = parseChits(text, Number(defaultMarks) > 0 ? Number(defaultMarks) : 5);
+    if (parsed.length === 0) {
+      setMessage('No chits found. Start each chit with a line like “Chit 1: Title” (or “Question 1”), then its problem statement, then numbered questions.');
+      return;
+    }
+    const next = append ? [...chits, ...parsed] : parsed;
+    setChits(next);
+    setText('');
+    const qs = parsed.reduce((n, c) => n + c.questions.length, 0);
+    const ans = parsed.reduce((n, c) => n + c.questions.filter((q) => q.reference).length, 0);
+    setMessage(`✓ Read ${parsed.length} chit(s), ${qs} question(s), ${ans} correct quer${ans === 1 ? 'y' : 'ies'}. Check them below and fix anything that was split wrongly.`);
+    setOpen(parsed[0]?.id ?? null);
+  };
+
+  const patchChit = (id: string, patch: Partial<ChitDraft>) =>
+    setChits(chits.map((c) => (c.id === id ? { ...c, ...patch } : c)));
+  const patchQ = (cid: string, qid: string, patch: Partial<ChitDraft['questions'][number]>) =>
+    setChits(chits.map((c) => (c.id === cid ? { ...c, questions: c.questions.map((q) => (q.id === qid ? { ...q, ...patch } : q)) } : c)));
+  const addChit = () => {
+    const c: ChitDraft = { id: crypto.randomUUID(), title: `Chit ${chits.length + 1}`, statement: '', questions: [{ id: crypto.randomUUID(), prompt: '', marks: Number(defaultMarks) || 5, reference: '' }] };
+    setChits([...chits, c]);
+    setOpen(c.id);
+  };
+
+  const totals = chits.map(chitTotal);
+  const uneven = new Set(totals).size > 1;
+
+  return (
+    <div className="lc-questions">
+      <label className="auth-field" style={{ marginTop: 16 }}>
+        <span>Paste the chits {chits.length > 0 && <span className="text-muted" style={{ fontWeight: 400, textTransform: 'none' }}>(to add more or replace)</span>}</span>
+        <textarea className="auth-input" rows={chits.length ? 5 : 14} value={text} onChange={(e) => setText(e.target.value)} placeholder={CHIT_EXAMPLE} />
+      </label>
+      <div className="flex gap-8 items-center" style={{ marginTop: 8, flexWrap: 'wrap' }}>
+        <button className="btn btn-primary btn-sm" type="button" disabled={!text.trim()} onClick={() => read(false)}>
+          📥 {chits.length ? 'Replace with these chits' : 'Read chits'}
+        </button>
+        {chits.length > 0 && (
+          <button className="btn btn-ghost btn-sm" type="button" disabled={!text.trim()} onClick={() => read(true)}>➕ Add these chits</button>
+        )}
+        <label className="text-xs text-muted" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          Marks per question when not written as [5]
+          <input className="auth-input" type="number" min={0.5} step={0.5} value={defaultMarks} onChange={(e) => setDefaultMarks(e.target.value)} style={{ width: 70, padding: '4px 8px' }} />
+        </label>
+      </div>
+      {message && <div className="itest-note" style={{ marginTop: 8 }}>{message}</div>}
+      {loading && <p className="text-xs text-muted">Loading chits…</p>}
+
+      {chits.length > 0 && (
+        <div className={`itest-note ${uneven ? 'itest-note-warn' : ''}`} style={{ marginTop: 12 }}>
+          <strong>{chits.length}</strong> chit(s). Each student gets one, rotated so every chit is used about equally.
+          {uneven
+            ? <> ⚠️ Chits have different totals ({totals.join(', ')} marks) — percentages stay fair, but you may want equal marks.</>
+            : <> Every chit is worth <strong>{totals[0]}</strong> marks.</>}
+        </div>
+      )}
+
+      {chits.map((c, ci) => (
+        <div key={c.id} className="lc-question">
+          <div className="flex items-center justify-between" style={{ gap: 8 }}>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setOpen(open === c.id ? null : c.id)} aria-expanded={open === c.id}>
+              {open === c.id ? '▾' : '▸'}
+            </button>
+            <input className="auth-input itest-topic-input" style={{ flex: 1 }} value={c.title} aria-label="Chit title"
+              onChange={(e) => patchChit(c.id, { title: e.target.value })} placeholder={`Chit ${ci + 1}`} />
+            <span className="text-xs text-muted" style={{ whiteSpace: 'nowrap' }}>{c.questions.length} Qs · {chitTotal(c)} marks</span>
+            <button className="btn btn-ghost btn-sm" type="button" onClick={() => {
+              if (confirm(`Remove “${c.title || `Chit ${ci + 1}`}”?`)) setChits(chits.filter((x) => x.id !== c.id));
+            }}>✕</button>
+          </div>
+          {open === c.id && (
+            <div style={{ marginTop: 8 }}>
+              <label className="auth-field"><span>Problem statement (and the tables students must create, in words)</span>
+                <textarea className="auth-input" rows={4} value={c.statement} onChange={(e) => patchChit(c.id, { statement: e.target.value })} />
+              </label>
+              {c.questions.map((q, qi) => (
+                <div key={q.id} className="xt-chit-q">
+                  <div className="flex items-center justify-between" style={{ gap: 8, marginBottom: 4 }}>
+                    <span className="lc-qnum">Q{qi + 1}</span>
+                    <div className="flex items-center gap-8">
+                      <label className="text-xs text-muted" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                        Marks
+                        <input className="auth-input" type="number" min={0.5} step={0.5} style={{ width: 70, padding: '4px 8px' }}
+                          value={q.marks} onChange={(e) => patchQ(c.id, q.id, { marks: Number(e.target.value) })} />
+                      </label>
+                      <button className="btn btn-ghost btn-sm" type="button"
+                        onClick={() => patchChit(c.id, { questions: c.questions.filter((x) => x.id !== q.id) })}>✕</button>
+                    </div>
+                  </div>
+                  <textarea className="auth-input" rows={2} value={q.prompt} onChange={(e) => patchQ(c.id, q.id, { prompt: e.target.value })} placeholder="Question" />
+                  <textarea className="auth-input mono" rows={3} style={{ marginTop: 6, fontFamily: 'var(--font-code)' }}
+                    value={q.reference} onChange={(e) => patchQ(c.id, q.id, { reference: e.target.value })}
+                    placeholder="Correct query — optional; only you and the AI grader see it" />
+                </div>
+              ))}
+              <button className="btn btn-ghost btn-sm" type="button" style={{ marginTop: 6 }}
+                onClick={() => patchChit(c.id, { questions: [...c.questions, { id: crypto.randomUUID(), prompt: '', marks: Number(defaultMarks) || 5, reference: '' }] })}>
+                + Add question
+              </button>
+            </div>
+          )}
+        </div>
+      ))}
+      <button className="btn btn-ghost btn-sm" type="button" onClick={addChit} style={{ marginTop: 8 }}>+ Add chit manually</button>
     </div>
   );
 }

@@ -158,3 +158,30 @@ additive — no existing table, policy or function is changed.
   *Release results* toggle is on.
 - **Local dev:** put `GROQ_API_KEY=...` in `.env`; `npm run dev` serves `/api/*`
   through a dev-only Vite middleware (no `vercel dev` needed).
+
+## 10. External Tests — chits (migration `0012_external_tests.sql`)
+
+Lab-exam style tests. Mam pastes **chits**: each chit has a problem statement and a
+fixed, ordered list of questions, plus an optional **correct query** per question.
+Each student gets **one** chit; students get **no schema** and create their own
+tables in a Workbench-style editor.
+
+- **Apply:** SQL Editor → paste `0012_external_tests.sql` → Run (idempotent; needs 0009 + 0010).
+  Adds `internal_tests.category` (`internal`/`external`), mode `chit`, the Mam-only
+  `internal_test_chits` table, `internal_test_attempts.chit`, and replaces
+  `start_internal_test()` (fixed/random behaviour unchanged).
+- **Chit assignment:** server-side in `start_internal_test()` — the least-used chit
+  (ties random), serialized with an advisory lock so rotation stays even; a retake
+  gets a chit the student hasn't had. Resume keeps the same chit.
+- **Correct queries** are stored in `internal_test_keys` (Mam-only). For chit tests
+  the grader sends them to the AI as a *reference* (any equivalent query gets
+  full marks), together with the chit statement and the student's own
+  "Tables & data" script (`answers.__setup`).
+- **Workbench** (`src/engine/workbench.ts`): one in-browser SQLite DB per session;
+  translates common MySQL/Oracle syntax (AUTO_INCREMENT, ENUM, ENGINE=, SHOW TABLES,
+  DESC, SYSDATE, DUAL, NVL, TRUNCATE…). PL/SQL / stored procedures are detected and
+  reported as "saved, not run" — they are graded from the text. Running is only for
+  the student's checking; the saved text is what gets marked.
+- **Chit paste format:** `Chit 1: Title` (or `Question 1`, `Slip 2`, `Set A`), statement
+  lines, numbered/lettered questions (`1.`, `a)`, `(i)`), optional `[5]` marks,
+  optional `Answer:` lines after a question. Everything is editable after parsing.
