@@ -7,12 +7,39 @@ const DEFAULT_SUPABASE_ANON_KEY =
 const url = import.meta.env.VITE_SUPABASE_URL || DEFAULT_SUPABASE_URL;
 const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || DEFAULT_SUPABASE_ANON_KEY;
 
+// Lab PCs whose clock is behind never renew the login on their own: the client
+// thinks the token is fresh, the server answers 401 "JWT expired", and every
+// request (profile, saves…) fails. On that answer, renew the session once
+// (renewal ignores the PC clock) and replay the request with the new token.
+let renewing: Promise<string | null> | null = null;
+function renewAccessToken(): Promise<string | null> {
+  renewing ??= supabase.auth.refreshSession()
+    .then(({ data }) => data.session?.access_token ?? null)
+    .catch(() => null)
+    .finally(() => { setTimeout(() => { renewing = null; }, 0); });
+  return renewing;
+}
+
+const fetchWithRenew: typeof fetch = async (input, init) => {
+  const res = await fetch(input, init);
+  const target = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+  if (res.status !== 401 || target.includes('/auth/v1/')) return res;
+  const body = await res.clone().text().catch(() => '');
+  if (!/jwt expired|PGRST301|PGRST303/i.test(body)) return res;
+  const token = await renewAccessToken();
+  if (!token) return res;
+  const headers = new Headers(init?.headers ?? (input instanceof Request ? input.headers : undefined));
+  headers.set('Authorization', `Bearer ${token}`);
+  return fetch(input, { ...init, headers });
+};
+
 export const supabase = createClient(url, anonKey, {
   auth: {
     persistSession: true,
     autoRefreshToken: true,
     detectSessionInUrl: false,
   },
+  global: { fetch: fetchWithRenew },
 });
 
 // PRN → synthetic email. Supabase Auth is keyed on email, so we derive a stable
