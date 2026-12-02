@@ -15,13 +15,16 @@ export const SETUP_STARTER = '-- Create your tables and insert sample data here 
 const Q_STARTER = '-- Write your answer here (Ctrl/⌘ + Enter runs it)\n\n';
 
 export function ChitWorkspace({
-  chit, questions, answers, setAnswerFor, onSave,
+  chit, questions, answers, setAnswerFor, onSave, onSubmit, submitting = false,
 }: {
   chit: AttemptChit | null | undefined;
   questions: InternalTestQuestion[];
   answers: Record<string, string>;
   setAnswerFor: (id: string, value: string) => void;
   onSave: () => void;
+  /** Submits whatever is written — answers do not need to run or be correct. */
+  onSubmit: () => void;
+  submitting?: boolean;
 }) {
   const [tab, setTab] = useState<string>(SETUP_KEY);
   const [output, setOutput] = useState<StmtOutput[] | null>(null);
@@ -110,7 +113,7 @@ export function ChitWorkspace({
             <ol className="xt-qlist">
               {questions.map((qq, i) => (
                 <li key={qq.id} className={qq.id === tab ? 'active' : ''}>
-                  <button type="button" onClick={() => setTab(qq.id)}>
+                  <button type="button" onClick={() => { onSave(); setTab(qq.id); setOutput(null); setNote(null); }}>
                     <span className="xt-qno">Q{i + 1}</span>
                     <span className="xt-qtext">{qq.prompt}</span>
                     <span className="xt-qmarks">{qq.marks} m{filled(qq.id) ? ' · ✓' : ''}</span>
@@ -193,6 +196,7 @@ export function ChitWorkspace({
             <button className="btn btn-ghost btn-sm" onClick={() => rebuild(true)} disabled={running} title="Empty the database and re-run the setup tab and every answer in order">
               ⟳ Rebuild from my answers
             </button>
+            <button className="btn btn-ghost btn-sm" onClick={onSave} title="Save this answer now (answers also save on their own when you change question)">💾 Save answer</button>
             <button className="btn btn-ghost btn-sm" onClick={resetDb} disabled={running}>🗑 Reset database</button>
             <span className="text-xs text-muted" style={{ marginLeft: 'auto' }}>
               Running is only for checking — your saved code is what gets marked.
@@ -231,7 +235,9 @@ export function ChitWorkspace({
 
         <div className="flex gap-8" style={{ justifyContent: 'space-between' }}>
           <button className="btn btn-ghost btn-sm" disabled={idx <= 0} onClick={() => { onSave(); setTab(order[idx - 1]); setOutput(null); }}>← Previous</button>
-          <button className="btn btn-ghost btn-sm" disabled={idx >= order.length - 1} onClick={() => { onSave(); setTab(order[idx + 1]); setOutput(null); }}>Next →</button>
+          {idx < order.length - 1
+            ? <button className="btn btn-primary btn-sm" onClick={() => { onSave(); setTab(order[idx + 1]); setOutput(null); }}>Save &amp; next →</button>
+            : <button className="btn btn-gold btn-sm" onClick={onSubmit} disabled={submitting}>{submitting ? 'Submitting…' : '✅ Submit test'}</button>}
         </div>
       </div>
     </div>

@@ -10,7 +10,7 @@ import {
 } from './testsApi';
 
 const STARTER = '-- Write your answer here\n\n';
-const AUTOSAVE_MS = 15_000;
+const AUTOSAVE_MS = 10_000;
 
 function fmtDuration(ms: number): string {
   const s = Math.max(0, Math.floor(ms / 1000));
@@ -206,7 +206,19 @@ function TestRunner({
   onExit: () => void;
 }) {
   const [qIndex, setQIndex] = useState(0);
-  const [answers, setAnswers] = useState<Record<string, string>>(attempt.answers ?? {});
+  // Every keystroke is also kept on this device, so a reload (or a save that
+  // failed) never loses typed work; it is pushed to the server on the next save.
+  const backupKey = `itest-backup:${attempt.id}`;
+  const [answers, setAnswers] = useState<Record<string, string>>(() => {
+    try {
+      const raw = localStorage.getItem(backupKey);
+      if (raw) {
+        const local = JSON.parse(raw) as Record<string, string>;
+        return { ...(attempt.answers ?? {}), ...local };
+      }
+    } catch { /* ignore a broken backup */ }
+    return attempt.answers ?? {};
+  });
   const [saveState, setSaveState] = useState<'saved' | 'dirty' | 'saving' | 'error'>('saved');
   const [finished, setFinished] = useState<null | 'submitted' | 'expired'>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -214,7 +226,8 @@ function TestRunner({
   // Server clock offset so the countdown can't be extended by changing the PC clock.
   const offset = useRef(new Date(serverNow).getTime() - Date.now());
   const answersRef = useRef(answers);
-  const dirtyRef = useRef(false);
+  // Restored from the device backup and different from the server → save it.
+  const dirtyRef = useRef(JSON.stringify(answers) !== JSON.stringify(attempt.answers ?? {}));
   const finishedRef = useRef(false);
   const [now, setNow] = useState(() => Date.now() + offset.current);
 
@@ -229,15 +242,23 @@ function TestRunner({
     if (!submit && !dirtyRef.current) return;
     dirtyRef.current = false;
     setSaveState('saving');
-    const res = await saveTestAnswers(attempt.id, answersRef.current, submit);
+    // A final submit retries a few times so a brief network drop doesn't lose it.
+    let res = await saveTestAnswers(attempt.id, answersRef.current, submit);
+    for (let i = 0; submit && res.error && i < 3; i++) {
+      await new Promise((r) => setTimeout(r, 1500 * (i + 1)));
+      res = await saveTestAnswers(attempt.id, answersRef.current, submit);
+    }
     if (res.error) {
       dirtyRef.current = true;
       setSaveState('error');
-      setError(res.error);
+      setError(submit
+        ? `Could not submit (${res.error}). Your answers are still here. Check your internet and press Submit again.`
+        : res.error);
       return;
     }
     setError(null);
     setSaveState(dirtyRef.current ? 'dirty' : 'saved');
+    if (res.status !== 'saved') { try { localStorage.removeItem(`itest-backup:${attempt.id}`); } catch { /* ignore */ } }
     if (res.status === 'submitted' || res.status === 'already_submitted') {
       finishedRef.current = true;
       setFinished('submitted');
@@ -278,7 +299,11 @@ function TestRunner({
     if (finishedRef.current) return;
     dirtyRef.current = true;
     setSaveState('dirty');
-    setAnswers((m) => ({ ...m, [id]: v }));
+    setAnswers((m) => {
+      const next = { ...m, [id]: v };
+      try { localStorage.setItem(backupKey, JSON.stringify(next)); } catch { /* storage full/blocked */ }
+      return next;
+    });
   };
   const setAnswer = (v: string) => setAnswerFor(q.id, v);
   const isChit = test.mode === 'chit';
@@ -292,9 +317,12 @@ function TestRunner({
   const unanswered = questions.filter((x) => !answered(x.id)).length;
 
   const submit = async () => {
-    const msg = unanswered > 0
-      ? `You have ${unanswered} unanswered question(s). Submit anyway?\n\nYou cannot change your answers after submitting.`
-      : 'Submit your test?\n\nYou cannot change your answers after submitting.';
+    // Whatever is written gets submitted: answers don't have to run or be correct.
+    const msg = isChit
+      ? 'Submit your test now?\n\nEverything you have written will be submitted as it is. It does not need to run or be correct. You cannot change it after submitting.'
+      : unanswered > 0
+        ? `You have ${unanswered} unanswered question(s). Submit anyway?\n\nYou cannot change your answers after submitting.`
+        : 'Submit your test?\n\nYou cannot change your answers after submitting.';
     if (!confirm(msg)) return;
     setSubmitting(true);
     await persist(true);
@@ -348,6 +376,8 @@ function TestRunner({
           answers={answers}
           setAnswerFor={setAnswerFor}
           onSave={() => { persist(false); }}
+          onSubmit={submit}
+          submitting={submitting}
         />
       )}
 

@@ -104,8 +104,23 @@ export async function getMyTestState(userId: string): Promise<{
   return { attempts, extra, grades };
 }
 
+// Lab PCs with a slow clock never renew the login on their own: the client
+// thinks the token is still fresh while the server says "JWT expired". On that
+// error, force a renewal (ignores the PC clock) and try once more.
+const isExpiredJwt = (e: { message?: string; code?: string } | null) =>
+  !!e && (/jwt expired|invalid jwt|token.*expired/i.test(e.message ?? '') || e.code === 'PGRST301' || e.code === 'PGRST303');
+
+async function rpcWithRenew(fn: string, args: Record<string, unknown>) {
+  let res = await supabase.rpc(fn, args);
+  if (isExpiredJwt(res.error)) {
+    const { error: refreshErr } = await supabase.auth.refreshSession();
+    if (!refreshErr) res = await supabase.rpc(fn, args);
+  }
+  return res;
+}
+
 export async function startTest(testId: string): Promise<{ attempt?: InternalTestAttempt; serverNow?: string; error?: string }> {
-  const { data, error } = await supabase.rpc('start_internal_test', { p_test_id: testId });
+  const { data, error } = await rpcWithRenew('start_internal_test', { p_test_id: testId });
   if (error) return { error: error.message };
   return { attempt: data.attempt as InternalTestAttempt, serverNow: data.server_now as string };
 }
@@ -113,7 +128,7 @@ export async function startTest(testId: string): Promise<{ attempt?: InternalTes
 export async function saveTestAnswers(
   attemptId: string, answers: Record<string, string>, submit: boolean,
 ): Promise<{ status?: 'saved' | 'submitted' | 'expired' | 'already_submitted'; error?: string }> {
-  const { data, error } = await supabase.rpc('save_internal_test_answers', {
+  const { data, error } = await rpcWithRenew('save_internal_test_answers', {
     p_attempt_id: attemptId, p_answers: answers, p_submit: submit,
   });
   if (error) return { error: error.message };
