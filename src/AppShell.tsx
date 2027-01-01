@@ -3,6 +3,7 @@ import './index.css';
 import { useAuth } from './auth/AuthContext';
 import { LoginView } from './auth/LoginView';
 import { StudentApp } from './App';
+import { NewYearCelebration } from './components/NewYearCelebration';
 
 // Teacher-only code: students never download it.
 const MamDashboard = lazy(() => import('./mam/MamDashboard').then((m) => ({ default: m.MamDashboard })));
@@ -62,5 +63,10 @@ export default function AppShell() {
     );
   }
 
-  return <StudentApp />;
+  return (
+    <>
+      <StudentApp />
+      <NewYearCelebration userId={profile.id} name={profile.full_name} />
+    </>
+  );
 }
