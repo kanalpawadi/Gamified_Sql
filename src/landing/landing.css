@@ -815,3 +815,31 @@
   .lp-header-actions { margin-left: auto; }
   .lp-level-top { flex-wrap: wrap; }
 }
+
+/* Top menu: one row on wide windows, a tidy second row for the links on small ones. */
+.lp-logo, .lp-nav a, .lp-nav-login, .lp-btn-header { white-space: nowrap; }
+/* Menu links stop below the sticky menu (and keep the small label above the heading). */
+#domains-heading { scroll-margin-top: 124px; }
+#inside { scroll-margin-top: 72px; }
+
+@media (max-width: 1000px) {
+  .lp-header-row { column-gap: 18px; }
+  .lp-nav { gap: 18px; }
+  .lp-header-actions { gap: 6px; }
+}
+@media (max-width: 800px) {
+  .lp-nav { order: 3; width: 100%; gap: 24px; }
+  .lp-header-actions { margin-left: auto; }
+  #domains-heading { scroll-margin-top: 164px; }
+  #inside { scroll-margin-top: 112px; }
+}
+/* Phones: the page already has a big "Create free account" button. */
+@media (max-width: 480px) {
+  .lp-btn-header { display: none; }
+}
+@media (max-width: 360px) {
+  .lp-logo { font-size: 19px; gap: 7px; }
+  .lp-logo-mark { width: 30px; height: 30px; }
+  .lp-nav-login { padding-left: 4px; padding-right: 4px; }
+}
+.lp-domain-count { white-space: nowrap; }

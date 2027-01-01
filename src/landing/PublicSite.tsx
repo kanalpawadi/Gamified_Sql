@@ -53,7 +53,8 @@ function Home() {
   useTitle('SQLQuestByKP: learn SQL by writing SQL');
   const hero = allQuestions.find((q) => q.id === HERO_ID) ?? allQuestions[0];
   useEffect(() => {
-    if (window.location.hash === '#inside') document.getElementById('inside')?.scrollIntoView();
+    const id = window.location.hash.slice(1);
+    if (id) document.getElementById(id)?.scrollIntoView();
   }, []);
   return (
     <>
