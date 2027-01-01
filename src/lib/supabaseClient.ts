@@ -37,10 +37,21 @@ export const supabase = createClient(url, anonKey, {
   auth: {
     persistSession: true,
     autoRefreshToken: true,
-    detectSessionInUrl: false,
+    detectSessionInUrl: false,   // the Google return is handled in AuthContext
+    flowType: 'pkce',            // Google: tokens never appear in the address bar
   },
   global: { fetch: fetchWithRenew },
 });
+
+let googleCheck: Promise<boolean> | null = null;
+/** Is Google login switched on in Supabase? The button stays hidden until it is. */
+export function isGoogleEnabled(): Promise<boolean> {
+  googleCheck ??= fetch(`${url}/auth/v1/settings`, { headers: { apikey: anonKey } })
+    .then((r) => r.json())
+    .then((s) => s?.external?.google === true)
+    .catch(() => { googleCheck = null; return false; });
+  return googleCheck;
+}
 
 // PRN → synthetic email. Supabase Auth is keyed on email, so we derive a stable
 // internal address from the PRN. PRNs are normalised (trimmed + lower-cased).

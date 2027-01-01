@@ -21,6 +21,7 @@ import {
 import { getMicroLessonForTag } from './data/microLessons';
 // ── Supabase-backed layer ──────────────────────────────────────────────────
 import { useAuth } from './auth/AuthContext';
+import { clearPending, readPending } from './landing/pendingQuery';
 import {
   loadProgress, recordAttempt, touchLastActive, issueMilestoneCertificatesIfEarned,
 } from './progress/progressApi';
@@ -90,6 +91,7 @@ export function StudentApp() {
   const [classification, setClassification] = useState<Classification | null>(null);
   const [runResult, setRunResult] = useState<QueryResult | null>(null);
   const [isRunning, setIsRunning] = useState(false);
+  const [autoRun, setAutoRun] = useState(false); // run the query typed before login
   const [session, setSession] = useState<SessionState>({
     attemptCount: 0,
     hintsUsed: [],
@@ -159,7 +161,14 @@ export function StudentApp() {
 
   // Load the first question once progress is ready.
   useEffect(() => {
-    if (progressLoaded && !currentQuestion) loadNextQuestion(false);
+    if (!progressLoaded || currentQuestion) return;
+    // Came from the public pages: open that question and run what they typed.
+    const pending = readPending();
+    clearPending();
+    const wanted = pending && allQuestions.find((q) => q.id === pending.questionId);
+    if (!wanted) { loadNextQuestion(false); return; }
+    loadQuestion(wanted);
+    if (pending.sql.trim()) { setSqlQuery(pending.sql); setAutoRun(true); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [progressLoaded]);
 
@@ -299,6 +308,12 @@ export function StudentApp() {
       setIsRunning(false);
     }
   }, [currentQuestion, sqlQuery, isRunning, session]);
+
+  useEffect(() => {
+    if (!autoRun || !currentQuestion) return;
+    setAutoRun(false);
+    executeQuery();
+  }, [autoRun, currentQuestion, executeQuery]);
 
   // ── Handle pass ───────────────────────────────────────────────────────────
   const handlePass = async (question: Question, sql: string) => {

@@ -339,7 +339,7 @@ export interface TestResultRow {
 /** Every approved student assigned to the test, with their attempts + grades. */
 export async function getTestResults(test: InternalTest): Promise<TestResultRow[]> {
   const [profiles, attempts, extras] = await Promise.all([
-    supabase.from('profiles').select('id, full_name, prn, class_section, is_approved').eq('role', 'student'),
+    supabase.from('profiles').select('id, full_name, prn, class_section, is_approved').eq('role', 'student').or('prn.not.is.null,is_approved.eq.true'),
     supabase.from('internal_test_attempts').select('*').eq('test_id', test.id).order('attempt_no'),
     supabase.from('internal_test_extra_attempts').select('user_id, extra').eq('test_id', test.id),
   ]);

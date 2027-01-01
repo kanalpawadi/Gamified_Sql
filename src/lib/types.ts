@@ -10,9 +10,15 @@ export interface Profile {
   full_name: string;
   class_section: string | null;
   is_approved?: boolean;
+  // Added by migration 0014:
+  joined_with?: string | null;        // 'prn' | 'google'; null = PRN account from before 0014
+  lab_requested_at?: string | null;
+  lab_declined_at?: string | null;
   created_at: string;
   last_active: string;
 }
+
+export type LabAccessStatus = 'approved' | 'waiting' | 'declined';
 
 export interface StudentApprovalRecord {
   id: string;
@@ -20,6 +26,8 @@ export interface StudentApprovalRecord {
   prn: string | null;
   classSection: string | null;
   isApproved: boolean;
+  status: LabAccessStatus;
+  joinedWith: 'PRN' | 'Google';
   createdAt: string;
   lastActive: string | null;
 }

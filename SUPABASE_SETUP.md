@@ -206,3 +206,27 @@ approved student sees it under the 🔔 bell (last 14 days). Students who tapped
   Push addresses are readable only through teacher-only functions, only real push
   services are contacted, and each message can be pushed once.
 - `public/sw.js` only shows notifications; it does not cache the site.
+
+---
+
+## 12. Public site, Google login, lab requests (migration `0014_public_accounts_lab_requests.sql`)
+
+Anyone can read the questions at `/` and `/questions`. Running a query needs a login.
+Anyone with an account can practise; **labs and tests open only after Mam approves**.
+
+- **Apply 0014 before deploying this code**, when no lab or exam is running (idempotent;
+  existing accounts are not changed). It also stops a student from approving their own account.
+- **Requests:** a Google user opens Labs, enters name, PRN and section, and waits. Mam sees it
+  under **Accept Students** and accepts or declines. People who only practise are not in
+  Mam's lists, only in the "Public Learners" count.
+- **Google login** (the button stays hidden until this is done):
+  1. Google Cloud Console → create a project → **OAuth consent screen** → External → publish.
+  2. **Credentials** → Create OAuth client ID → Web application. Authorized redirect URI:
+     `https://vgbpqdnwrlfuzhmtaqij.supabase.co/auth/v1/callback`
+  3. Supabase → Authentication → URL Configuration → Site URL `https://sqlquestbykp.vercel.app`,
+     Redirect URLs: add `https://sqlquestbykp.vercel.app/auth/callback` and
+     `http://localhost:5173/auth/callback`.
+  4. Supabase → Authentication → Sign In / Providers → **Google** → paste the client ID and
+     secret → enable.
+- **Email + password for the public is not open**: it needs an email-sending service first.
+  0014 refuses such sign-ups. Keep “Confirm email” OFF (section 1).

@@ -80,6 +80,30 @@ export function markStudentDeletedLocally(userId: string) {
   }
 }
 
+/**
+ * College students only: they gave a PRN (or are approved already). Public
+ * learners who only practise stay out of every class list. Filtered in the
+ * database so they can't crowd students out of the 1000-row limit.
+ */
+export const COLLEGE_STUDENTS = 'prn.not.is.null,is_approved.eq.true';
+
+/** How many people practise without having asked for lab access. */
+export async function countPublicLearners(): Promise<number | null> {
+  const { count, error } = await supabase
+    .from('profiles')
+    .select('id', { count: 'exact', head: true })
+    .eq('role', 'student').is('prn', null).eq('is_approved', false);
+  return error ? null : count;
+}
+
+/** Turns down a waiting request. The student can correct the details and ask again. */
+export async function declineLabAccess(userId: string): Promise<{ success: boolean; error?: string }> {
+  const { error } = await supabase.rpc('decline_lab_access', { p_target_user_id: userId });
+  if (error) return { success: false, error: error.message };
+  setLocalApproval(userId, false);
+  return { success: true };
+}
+
 export function getEffectiveApproval(p: Profile): boolean {
   // Check if student was marked deleted locally
   if (getDeletedStudentIds().has(p.id)) {
@@ -106,6 +130,7 @@ export async function getAllStudentsForApproval(): Promise<StudentApprovalRecord
     .from('profiles')
     .select('*')
     .eq('role', 'student')
+    .or(COLLEGE_STUDENTS)
     .order('created_at', { ascending: false });
 
   if (error) {
@@ -115,12 +140,14 @@ export async function getAllStudentsForApproval(): Promise<StudentApprovalRecord
 
   return (data ?? [])
     .filter((p: Profile) => !deletedSet.has(p.id))
-    .map((p: Profile) => ({
+    .map((p: Profile): StudentApprovalRecord => ({
       id: p.id,
       fullName: p.full_name || '(no name)',
       prn: p.prn,
       classSection: p.class_section,
       isApproved: getEffectiveApproval(p),
+      status: getEffectiveApproval(p) ? 'approved' : p.lab_declined_at ? 'declined' : 'waiting',
+      joinedWith: p.joined_with === 'google' ? 'Google' : 'PRN',
       createdAt: p.created_at,
       lastActive: p.last_active ?? null,
     }));
@@ -250,7 +277,7 @@ export async function getStudentsOverview(): Promise<StudentOverview[]> {
   // Class-wide tables exceed Supabase's 1000-row cap — page through them.
   // Solved/attempted counts come pre-aggregated from the database.
   const [profilesRes, attemptCounts, certsRes, badgesRes, labsRes] = await Promise.all([
-    fetchAllRows<Profile>((from, to, withCount) => supabase.from('profiles').select('*', withCount ? { count: 'exact' } : undefined).eq('role', 'student').order('id').range(from, to)),
+    fetchAllRows<Profile>((from, to, withCount) => supabase.from('profiles').select('*', withCount ? { count: 'exact' } : undefined).eq('role', 'student').or(COLLEGE_STUDENTS).order('id').range(from, to)),
     getAttemptCounts(),
     fetchAllRows<{ user_id: string; cert_type: string; lab_id: string | null }>((from, to, withCount) =>
       supabase.from('certificates').select('user_id, cert_type, lab_id', withCount ? { count: 'exact' } : undefined).order('id').range(from, to)),
@@ -337,7 +364,7 @@ async function getAttemptCounts(): Promise<Map<string, { solved: number; attempt
 export async function getStudentLabCompletions(): Promise<StudentLabRecord[]> {
   const deletedSet = getDeletedStudentIds();
   const [profilesRes, labsRes, progress] = await Promise.all([
-    fetchAllRows<Profile>((from, to, withCount) => supabase.from('profiles').select('*', withCount ? { count: 'exact' } : undefined).eq('role', 'student').order('id').range(from, to)),
+    fetchAllRows<Profile>((from, to, withCount) => supabase.from('profiles').select('*', withCount ? { count: 'exact' } : undefined).eq('role', 'student').or(COLLEGE_STUDENTS).order('id').range(from, to)),
     supabase.from('lab_experiments').select('*'),
     getLabProgress(),
   ]);

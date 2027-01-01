@@ -6,6 +6,8 @@ import {
   exportLabCompletionsCSV,
   getAllStudentsForApproval,
   setStudentApproval,
+  declineLabAccess,
+  countPublicLearners,
   bulkApprovePendingStudents,
   resetStudentPassword,
   deleteStudentAccount,
@@ -24,7 +26,7 @@ export function MamDashboard() {
 
   const checkPendingCount = useCallback(async () => {
     const list = await getAllStudentsForApproval();
-    setPendingCount(list.filter((s) => !s.isApproved).length);
+    setPendingCount(list.filter((s) => s.status === 'waiting').length);
   }, []);
 
   useEffect(() => {
@@ -373,11 +375,13 @@ function StudentApprovalsTab({ onStatusChanged }: { onStatusChanged?: () => void
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [resetTarget, setResetTarget] = useState<ResetStudentInfo | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<ResetStudentInfo | null>(null);
+  const [publicLearners, setPublicLearners] = useState<number | null>(null);
 
   const load = useCallback(async () => {
     setStudents(null);
-    const data = await getAllStudentsForApproval();
+    const [data, learners] = await Promise.all([getAllStudentsForApproval(), countPublicLearners()]);
     setStudents(data);
+    setPublicLearners(learners);
     if (onStatusChanged) onStatusChanged();
   }, [onStatusChanged]);
 
@@ -399,12 +403,26 @@ function StudentApprovalsTab({ onStatusChanged }: { onStatusChanged?: () => void
     }
   };
 
+  const handleDecline = async (student: StudentApprovalRecord) => {
+    if (!confirm(`Decline lab access for "${student.fullName}" (${student.prn ?? 'no PRN'})? They can still practise, and can ask again.`)) return;
+    setBusyId(student.id);
+    setMessage(null);
+    const res = await declineLabAccess(student.id);
+    setBusyId(null);
+    if (res.success) {
+      setMessage({ type: 'success', text: `Request from "${student.fullName}" declined.` });
+      load();
+    } else {
+      setMessage({ type: 'error', text: res.error || 'Could not decline the request.' });
+    }
+  };
+
   const handleApproveAllPending = async () => {
     if (!students) return;
-    const pendingList = students.filter((s) => !s.isApproved);
+    const pendingList = students.filter((s) => s.status === 'waiting');
     if (pendingList.length === 0) return;
 
-    if (!confirm(`Are you sure you want to approve all ${pendingList.length} pending student accounts?`)) return;
+    if (!confirm(`Give lab and test access to all ${pendingList.length} waiting students? Anyone can sign up now, so check the names and PRNs against your class list first.`)) return;
 
     setBusyId('bulk');
     setMessage(null);
@@ -419,12 +437,12 @@ function StudentApprovalsTab({ onStatusChanged }: { onStatusChanged?: () => void
     }
   };
 
-  const pendingCount = students?.filter((s) => !s.isApproved).length ?? 0;
+  const pendingCount = students?.filter((s) => s.status === 'waiting').length ?? 0;
   const approvedCount = students?.filter((s) => s.isApproved).length ?? 0;
   const totalCount = students?.length ?? 0;
 
   const filtered = students?.filter((s) => {
-    if (filter === 'pending' && s.isApproved) return false;
+    if (filter === 'pending' && s.status !== 'waiting') return false;
     if (filter === 'approved' && !s.isApproved) return false;
     if (search.trim()) {
       const q = search.toLowerCase();
@@ -459,9 +477,9 @@ function StudentApprovalsTab({ onStatusChanged }: { onStatusChanged?: () => void
 
       <div className="mam-head">
         <div>
-          <h2>Student Registration Approvals</h2>
+          <h2>Lab Access Requests</h2>
           <p className="text-xs text-muted" style={{ marginTop: 2 }}>
-            Review, accept, or reject student access to SQLQuest labs and problem sets.
+            Check the PRN and section against your class list, then accept. Practice questions are open to everyone; only labs and tests need your approval.
           </p>
         </div>
         <div className="flex gap-8">
@@ -500,6 +518,7 @@ function StudentApprovalsTab({ onStatusChanged }: { onStatusChanged?: () => void
         <Stat label="Total Registered" value={totalCount} />
         <Stat label="Approved Students" value={approvedCount} />
         <Stat label="Pending Approval" value={pendingCount} />
+        <Stat label="Public Learners (no labs)" value={publicLearners ?? '—'} />
       </div>
 
       <div className="approvals-filter-bar flex gap-12 align-center justify-between" style={{ marginBottom: 14 }}>
@@ -546,6 +565,7 @@ function StudentApprovalsTab({ onStatusChanged }: { onStatusChanged?: () => void
                   <th>Student Name</th>
                   <th>PRN / ID</th>
                   <th>Section</th>
+                  <th>Joined with</th>
                   <th>Registered Date</th>
                   <th>Approval Status</th>
                   <th>Action / Accept</th>
@@ -557,12 +577,13 @@ function StudentApprovalsTab({ onStatusChanged }: { onStatusChanged?: () => void
                     <td className="mam-name">{s.fullName}</td>
                     <td className="mono">{s.prn ?? '—'}</td>
                     <td>{s.classSection ?? '—'}</td>
+                    <td>{s.joinedWith}</td>
                     <td className="text-xs text-muted">
                       {s.createdAt ? new Date(s.createdAt).toLocaleDateString() : '—'}
                     </td>
                     <td>
                       <span className={`pill ${s.isApproved ? 'pill-approved' : 'pill-pending'}`}>
-                        {s.isApproved ? '✓ Approved Student' : '⏳ Pending Approval'}
+                        {s.status === 'approved' ? '✓ Approved Student' : s.status === 'declined' ? 'Declined' : '⏳ Pending Approval'}
                       </span>
                     </td>
                     <td>
@@ -587,14 +608,27 @@ function StudentApprovalsTab({ onStatusChanged }: { onStatusChanged?: () => void
                           </button>
                         )}
 
-                        <button
-                          className="btn btn-sm btn-ghost"
-                          style={{ padding: '3px 10px', fontSize: '0.78rem' }}
-                          onClick={() => setResetTarget({ id: s.id, fullName: s.fullName, prn: s.prn })}
-                          title="Reset password manually for this student"
-                        >
-                          🔑 Reset Pass
-                        </button>
+                        {s.status === 'waiting' && (
+                          <button
+                            className="btn btn-sm btn-ghost"
+                            style={{ padding: '3px 10px', fontSize: '0.78rem' }}
+                            disabled={busyId === s.id}
+                            onClick={() => handleDecline(s)}
+                          >
+                            Decline
+                          </button>
+                        )}
+
+                        {s.joinedWith === 'PRN' && (
+                          <button
+                            className="btn btn-sm btn-ghost"
+                            style={{ padding: '3px 10px', fontSize: '0.78rem' }}
+                            onClick={() => setResetTarget({ id: s.id, fullName: s.fullName, prn: s.prn })}
+                            title="Reset password manually for this student"
+                          >
+                            🔑 Reset Pass
+                          </button>
+                        )}
 
                         <button
                           className="btn btn-sm btn-ghost"

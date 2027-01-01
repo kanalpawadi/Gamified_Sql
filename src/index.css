@@ -2414,3 +2414,12 @@ button.lab-card { border-width: 1px; }
 .nt-send { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
 @media (max-width: 600px) { .nt-card { right: 16px; bottom: 16px; } }
 @media (prefers-reduced-motion: reduce) { .nt-card { animation: none; } }
+
+/* ── Lab access (request / waiting) ─────────────────────────────────────────── */
+.lab-access { max-width: 560px; margin: 24px auto 0; padding: 28px 28px 28px 32px; display: flex; flex-direction: column; gap: 16px; }
+.lab-access p { color: var(--muted); line-height: 1.6; }
+.lab-access form { display: flex; flex-direction: column; gap: 14px; }
+.lab-access .btn { align-self: flex-start; }
+.lab-access dl { display: flex; flex-wrap: wrap; gap: 12px 32px; }
+.lab-access dt { font-size: 0.8rem; color: var(--muted); }
+.lab-access dd { font-weight: 600; }

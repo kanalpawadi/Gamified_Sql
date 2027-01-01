@@ -30,3 +30,7 @@ dist-ssr
 
 # Exam chits with answer keys (paste into the app; keep out of the repo)
 chits/
+
+.vercel
+.env*
+supabase/.temp/

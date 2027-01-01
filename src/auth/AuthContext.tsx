@@ -16,6 +16,8 @@ interface AuthContextValue {
   signUpStudent: (p: { prn: string; password: string; fullName: string; classSection: string }) => Promise<AuthResult>;
   signUpMam: (p: { prn: string; password: string; fullName: string; code: string }) => Promise<AuthResult>;
   upgradeToMam: (p: { prn: string; password: string; code: string }) => Promise<AuthResult>;
+  signInWithGoogle: () => Promise<AuthResult>;
+  googleError: string | null;   // why the last Google login failed, if it did
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
 }
@@ -56,17 +58,47 @@ function mapAuthError(message: string): string {
   return message;
 }
 
+export const GOOGLE_RETURN_PATH = '/auth/callback';
+
+// Google sends the browser back with a one-time code. Module-level so React's
+// double-run effects in dev can't spend the code twice.
+let googleReturn: Promise<string | null> | null = null;
+function finishGoogleLogin(): Promise<string | null> {
+  if (window.location.pathname !== GOOGLE_RETURN_PATH) return googleReturn ?? Promise.resolve(null);
+  googleReturn ??= (async () => {
+    const q = new URLSearchParams(window.location.search);
+    const code = q.get('code');
+    let failed: string | null = null;
+    if (code) {
+      const { error } = await supabase.auth.exchangeCodeForSession(code);
+      if (error) { console.error('Google login:', error.message); failed = 'Google login did not finish. Please try again.'; }
+    } else {
+      failed = q.get('error') === 'access_denied'
+        ? 'Google login was cancelled.'
+        : 'Google login did not finish. Please try again.';
+    }
+    window.history.replaceState(null, '', failed ? '/login' : '/');
+    window.dispatchEvent(new PopStateEvent('popstate'));
+    return failed;
+  })();
+  return googleReturn;
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [initializing, setInitializing] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [googleError, setGoogleError] = useState<string | null>(null);
   const lastUserId = useRef<string | null>(null);
 
   useEffect(() => {
     let active = true;
 
-    supabase.auth.getSession().then(async ({ data }) => {
+    finishGoogleLogin().then((failed) => {
+      if (active) setGoogleError(failed);
+      return supabase.auth.getSession();
+    }).then(async ({ data }) => {
       if (!active) return;
       setSession(data.session);
       if (data.session?.user) {
@@ -105,7 +137,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const refreshProfile = async () => {
     const uid = session?.user?.id;
-    if (uid) setProfile(await fetchProfile(uid, 1));
+    if (!uid) return;
+    const fresh = await fetchProfile(uid, 1);
+    if (fresh) setProfile(fresh);   // a failed refresh keeps what we have
   };
 
   const signInWithPrn: AuthContextValue['signInWithPrn'] = async (prn, password) => {
@@ -118,6 +152,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (data.user) setProfile(await fetchProfile(data.user.id));
       return {};
     } finally { setBusy(false); }
+  };
+
+  const signInWithGoogle: AuthContextValue['signInWithGoogle'] = async () => {
+    setBusy(true);
+    setGoogleError(null);
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: window.location.origin + GOOGLE_RETURN_PATH,
+        queryParams: { prompt: 'select_account' },   // shared lab PCs: always ask which account
+      },
+    });
+    // On success the browser is already leaving for Google.
+    if (error) { setBusy(false); return { error: error.message }; }
+    return {};
   };
 
   const signUpStudent: AuthContextValue['signUpStudent'] = async ({ prn, password, fullName, classSection }) => {
@@ -190,7 +239,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return (
     <AuthContext.Provider value={{
       session, profile, initializing, busy,
-      signInWithPrn, signUpStudent, signUpMam, upgradeToMam, signOut, refreshProfile,
+      signInWithPrn, signInWithGoogle, googleError, signUpStudent, signUpMam, upgradeToMam, signOut, refreshProfile,
     }}>
       {children}
     </AuthContext.Provider>
