@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { basicSetup, EditorView } from 'codemirror';
 import { keymap } from '@codemirror/view';
-import { EditorState } from '@codemirror/state';
+import { EditorState, Prec } from '@codemirror/state';
 import { sql, MySQL } from '@codemirror/lang-sql';
 
 export function SqlEditor({
@@ -64,7 +64,8 @@ export function SqlEditor({
       extensions: [
         basicSetup,
         sql({ dialect: MySQL }),
-        keymap.of(keymapsList),
+        // Highest: basicSetup's own Ctrl+Enter (add a blank line) must not win.
+        Prec.highest(keymap.of(keymapsList)),
         EditorView.updateListener.of((update) => {
           if (update.docChanged) {
             onChangeRef.current(update.state.doc.toString());
