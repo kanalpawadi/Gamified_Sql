@@ -15,10 +15,11 @@ import { listMyLabs, setLabPublished, deleteLab } from '../labs/labsApi';
 import type { LabExperiment, StudentApprovalRecord } from '../lib/types';
 import { LabCreator } from './LabCreator';
 import { InternalTestsTab } from './InternalTestsTab';
+import { NotifyTab } from './NotifyTab';
 
 export function MamDashboard() {
   const { profile, signOut } = useAuth();
-  const [tab, setTab] = useState<'students' | 'approvals' | 'submissions' | 'labs' | 'tests' | 'external'>('students');
+  const [tab, setTab] = useState<'students' | 'approvals' | 'submissions' | 'labs' | 'tests' | 'external' | 'notify'>('students');
   const [pendingCount, setPendingCount] = useState<number>(0);
 
   const checkPendingCount = useCallback(async () => {
@@ -74,6 +75,12 @@ export function MamDashboard() {
           >
             🎫 External Tests
           </button>
+          <button
+            className={`btn btn-sm ${tab === 'notify' ? 'btn-gold' : 'btn-ghost-inv'}`}
+            onClick={() => setTab('notify')}
+          >
+            📣 Notify
+          </button>
           <button className="btn btn-ghost-inv btn-sm" onClick={signOut}>Sign out</button>
         </div>
       </header>
@@ -89,6 +96,8 @@ export function MamDashboard() {
           <LabsTab mamId={profile!.id} />
         ) : tab === 'external' ? (
           <InternalTestsTab key="external" category="external" />
+        ) : tab === 'notify' ? (
+          <NotifyTab />
         ) : (
           <InternalTestsTab key="internal" />
         )}

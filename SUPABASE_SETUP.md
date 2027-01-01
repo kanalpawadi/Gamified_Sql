@@ -101,8 +101,10 @@ npm run dev      # http://localhost:3001
    - `GROQ_API_KEY = <your Groq key>` — **server-only** (no `VITE_` prefix), used
      by `api/grade-internal-test.ts` for Internal Test AI grading. Optional:
      `GROQ_MODEL` (default `openai/gpt-oss-120b`).
-4. Deploy. The only serverless function is `api/grade-internal-test.ts`
-   (Internal Tests AI grading); everything else is static.
+   - `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` — **server-only**, for phone/PC
+     notifications (section 11).
+4. Deploy. The serverless functions are `api/grade-internal-test.ts` (AI grading)
+   and `api/send-push.ts` (notifications); everything else is static.
 
 > The anon key is meant to be public (shipped in the client). Security comes from
 > RLS, which is why the policies matter.
@@ -185,3 +187,22 @@ tables in a Workbench-style editor.
 - **Chit paste format:** `Chit 1: Title` (or `Question 1`, `Slip 2`, `Set A`), statement
   lines, numbered/lettered questions (`1.`, `a)`, `(i)`), optional `[5]` marks,
   optional `Answer:` lines after a question. Everything is editable after parsing.
+
+---
+
+## 11. Notifications (migration `0013_notifications.sql`)
+
+Mam → **📣 Notify** sends one message to all students or chosen sections. Every
+approved student sees it under the 🔔 bell (last 14 days). Students who tapped
+**Turn on** also get it on that phone or PC, even with the site closed.
+
+- **Apply:** SQL Editor → paste `0013_notifications.sql` → Run (idempotent; needs
+  0004 + 0006). Until then the bell stays hidden.
+- **Keys:** `npx web-push generate-vapid-keys` once, then set `VAPID_PUBLIC_KEY` and
+  `VAPID_PRIVATE_KEY` in Vercel and redeploy. Without them only the in-app bell
+  works. Never change them later: every student would have to turn it on again.
+- **iPhone/iPad:** push works only after Share → “Add to Home Screen” (iOS 16.4+).
+- **Security:** `api/send-push.ts` acts with Mam's own session (no service-role key).
+  Push addresses are readable only through teacher-only functions, only real push
+  services are contacted, and each message can be pushed once.
+- `public/sw.js` only shows notifications; it does not cache the site.

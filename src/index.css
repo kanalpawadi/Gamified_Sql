@@ -2377,3 +2377,40 @@ button.lab-card { border-width: 1px; }
 @media (prefers-reduced-motion: reduce) {
   .ny-overlay, .ny-hello, .ny-year span, .ny-sql, .ny-btn { animation: none; }
 }
+
+/* ── Notifications: student bell + Mam's Notify tab ────────────────────────── */
+.nt-bell { position: relative; }
+.nt-count {
+  position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 4px;
+  border-radius: 9px; background: var(--error); color: #fff;
+  font-size: 0.68rem; font-weight: 700; line-height: 18px; text-align: center;
+}
+.nt-panel, .nt-card {
+  position: fixed; z-index: 400; background: var(--panel); color: var(--ink);
+  border: 1px solid var(--border); border-radius: var(--radius-md); box-shadow: var(--shadow-lg);
+}
+.nt-panel {
+  right: 16px; width: min(360px, calc(100vw - 32px)); display: flex; flex-direction: column; overflow: hidden;
+}
+.nt-panel-head { padding: 12px 16px; font-family: var(--font-head); font-weight: 700; border-bottom: 1px solid var(--border); }
+.nt-list { overflow-y: auto; flex: 1; min-height: 0; }
+.nt-empty { padding: 20px 16px; color: var(--muted); font-size: 0.9rem; }
+.nt-item { padding: 12px 16px; border-bottom: 1px solid var(--border); font-size: 0.92rem; overflow-wrap: anywhere; }
+.nt-item p { color: var(--muted); font-size: 0.88rem; }
+.nt-item.nt-new { background: var(--gold-10); }
+.nt-time { font-size: 0.75rem; color: var(--muted); }
+.nt-push { padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 0.85rem; }
+.nt-push .btn { flex-shrink: 0; }
+.nt-error { padding: 0 16px 12px; color: var(--error); font-size: 0.82rem; }
+.nt-card {
+  bottom: 24px; right: 24px; width: min(360px, calc(100vw - 32px)); padding: 16px;
+  animation: ny-rise 0.35s ease-out;
+}
+.nt-card-text { overflow-wrap: anywhere; }
+.nt-card-text p { color: var(--muted); font-size: 0.9rem; margin-top: 2px; }
+.nt-card-actions { display: flex; gap: 8px; margin-top: 12px; }
+.nt-ideas { display: flex; flex-wrap: wrap; gap: 6px; }
+.nt-counter { float: right; font-weight: 400; color: var(--muted); }
+.nt-send { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+@media (max-width: 600px) { .nt-card { right: 16px; bottom: 16px; } }
+@media (prefers-reduced-motion: reduce) { .nt-card { animation: none; } }

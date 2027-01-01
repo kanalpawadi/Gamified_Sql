@@ -25,6 +25,7 @@ import {
   loadProgress, recordAttempt, touchLastActive, issueMilestoneCertificatesIfEarned,
 } from './progress/progressApi';
 import { LabsSection } from './labs/LabsSection';
+import { NotificationBell } from './notifications/NotificationBell';
 import { CertificatesSection } from './certificates/CertificatesSection';
 import { CopyGuard } from './components/CopyGuard';
 import { SqlEditor } from './components/SqlEditor';
@@ -561,6 +562,7 @@ export function StudentApp() {
               </button>
             </>
           )}
+          <NotificationBell userId={uid} />
           <button className="btn btn-ghost-inv btn-sm" onClick={signOut} aria-label="Sign out" title={profile?.prn ? `Signed in as ${profile.prn}` : 'Sign out'}>
             ⎋ Sign out
           </button>
