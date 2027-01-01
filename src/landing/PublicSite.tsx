@@ -1,9 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
-import { allQuestions, basicQuestions, intermediateQuestions, advancedQuestions } from '../data/index';
+import { Award, FlaskConical, Lightbulb, Sparkles, Terminal, Trophy } from 'lucide-react';
+import { allQuestions } from '../data/index';
 import type { Question } from '../data/index';
 import { LeetCodeSchemaView } from '../components/LeetCodeSchemaView';
+import { useVisit } from './nav';
 import { Link, SiteFooter, SiteHeader } from './SiteHeader';
 import { DOMAIN_LABEL, TryQuestion } from './TryQuestion';
+import { DomainShowcase } from './DomainShowcase';
+import heroSqlStudioImg from '../assets/images/hero-sql-studio.webp';
 import './landing.css';
 
 const HERO_ID = 'i006';
@@ -12,20 +16,23 @@ FROM employees
 GROUP BY department
 HAVING COUNT(*) >= 3;`;
 
+const countOf = (d: Question['difficulty']) => allQuestions.filter((q) => q.difficulty === d).length;
+
+// Same levels and counts as the filter buttons these link to.
 const LEVELS = [
-  { n: basicQuestions.length, name: 'Basic', text: 'SELECT, WHERE, ORDER BY, LIKE, COUNT, SUM and AVG' },
-  { n: intermediateQuestions.length, name: 'Intermediate', text: 'JOIN, GROUP BY, HAVING, self joins and subqueries' },
-  { n: advancedQuestions.length, name: 'Advanced', text: 'CTEs, RANK, LEAD, PARTITION BY and NOT EXISTS' },
+  { id: 'easy', n: countOf('easy'), name: 'Easy', text: 'SELECT, WHERE, ORDER BY, LIKE, COUNT, SUM and AVG' },
+  { id: 'medium', n: countOf('medium'), name: 'Medium', text: 'JOIN, GROUP BY, HAVING, self joins and subqueries' },
+  { id: 'hard', n: countOf('hard'), name: 'Hard', text: 'CTEs, RANK, LEAD, PARTITION BY and NOT EXISTS' },
 ];
 
 const INSIDE = [
-  ['Mistakes explained', 'Forgot a WHERE or used the wrong JOIN? It names the gap, not just “wrong answer”.'],
-  ['Hints when stuck', 'Open hints one at a time. Some cost a little XP.'],
-  ['XP, streaks and badges', 'Earn badges such as JOIN Master and Week Warrior.'],
-  ['Certificates', 'Download a PDF certificate for what you complete.'],
-  ['Lab experiments', 'For college students. Your teacher approves you first.'],
-  ['External tests', 'For approved students: lab exams in a MySQL or PL/SQL style workbench.'],
-];
+  { Icon: Sparkles, title: 'Mistakes explained', text: 'Forgot a WHERE or used the wrong JOIN? It names the gap, not just “wrong answer”.' },
+  { Icon: Lightbulb, title: 'Hints when stuck', text: 'Open hints one at a time. Some cost a little XP.' },
+  { Icon: Trophy, title: 'XP, streaks and badges', text: 'Earn badges such as JOIN Master and Week Warrior.' },
+  { Icon: Award, title: 'Certificates', text: 'Download a PDF certificate for what you complete.' },
+  { Icon: FlaskConical, title: 'Lab experiments', text: 'For college students. Your teacher approves you first.' },
+  { Icon: Terminal, title: 'External tests', text: 'For approved students: lab exams in a MySQL or PL/SQL style workbench.' },
+] as const;
 
 const TOPIC_LABEL: Record<string, string> = { cte: 'CTE', join: 'JOIN', where: 'WHERE', having: 'HAVING', group_by: 'GROUP BY', order_by: 'ORDER BY', case: 'CASE', union: 'UNION', null: 'NULL', like: 'LIKE' };
 const topicLabel = (t: string) => TOPIC_LABEL[t] ?? (t.charAt(0).toUpperCase() + t.slice(1)).replace(/_/g, ' ');
@@ -46,25 +53,43 @@ function Home() {
     <>
       <section className="lp-wrap lp-hero">
         <div className="lp-hero-text">
+          <span className="lp-hero-pill">Interactive In-Browser SQL Studio</span>
           <h1>Learn SQL by writing SQL.</h1>
           <p>{allQuestions.length} practice questions on three practice databases. Type your query in the browser, run it, and see what you got wrong.</p>
           <div className="lp-actions">
             <Link to="/login/new" className="lp-btn lp-btn-primary">Create free account</Link>
             <Link to="/questions" className="lp-btn lp-btn-line">See the questions</Link>
           </div>
+          <div className="lp-hero-visual">
+            <img
+              src={heroSqlStudioImg}
+              alt="Relational database tables connected to an interactive SQL query terminal"
+            />
+            <div className="lp-hero-stats" aria-label="Platform highlights">
+              <span><strong>{allQuestions.length}</strong> Questions</span>
+              <span><strong>3</strong> Databases</span>
+              <span><strong>No</strong> setup</span>
+            </div>
+          </div>
         </div>
         <TryQuestion question={hero} starter={hero.id === HERO_ID ? HERO_SQL : ''} />
       </section>
+
+      <DomainShowcase />
 
       <section className="lp-wrap lp-levels">
         <h2>Start easy, end with window functions</h2>
         <div>
           {LEVELS.map((l) => (
-            <div key={l.name} className="lp-level">
+            <Link
+              key={l.name}
+              to={`/questions?level=${l.id}`}
+              className="lp-level lp-level-link"
+            >
               <span className="lp-level-n">{l.n}</span>
               <span className="lp-level-name">{l.name}</span>
               <span className="lp-level-text">{l.text}</span>
-            </div>
+            </Link>
           ))}
         </div>
       </section>
@@ -73,7 +98,13 @@ function Home() {
         <div className="lp-wrap">
           <h2>What you get after logging in</h2>
           <div className="lp-inside-grid">
-            {INSIDE.map(([h, p]) => <div key={h}><h3>{h}</h3><p>{p}</p></div>)}
+            {INSIDE.map(({ Icon, title, text }) => (
+              <div key={title} className="lp-inside-card">
+                <span className="lp-inside-icon" aria-hidden="true"><Icon size={20} /></span>
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
@@ -83,7 +114,14 @@ function Home() {
 
 function QuestionList() {
   useTitle('SQL questions | SQLQuestByKP');
-  const [level, setLevel] = useState<'all' | Question['difficulty']>('all');
+  const [level, setLevel] = useState<'all' | Question['difficulty']>(() => {
+    const p = new URLSearchParams(window.location.search).get('level');
+    return p === 'easy' || p === 'medium' || p === 'hard' ? p : 'all';
+  });
+  const [domain, setDomain] = useState<'all' | Question['domain']>(() => {
+    const d = new URLSearchParams(window.location.search).get('domain');
+    return d === 'company_hr' || d === 'retail' || d === 'campus' ? d : 'all';
+  });
   const [topic, setTopic] = useState<string | null>(null);
   const [search, setSearch] = useState('');
 
@@ -94,9 +132,10 @@ function QuestionList() {
   }, []);
 
   const s = search.trim().toLowerCase();
-  // Level buttons count what the search and topic leave, so the numbers add up.
+  // Level buttons count what the search, domain and topic leave, so the numbers add up.
   const base = allQuestions.filter((q) =>
-    (!topic || q.tags.includes(topic))
+    (domain === 'all' || q.domain === domain)
+    && (!topic || q.tags.includes(topic))
     && (!s || q.title.toLowerCase().includes(s) || q.prompt.toLowerCase().includes(s) || q.tags.some((t) => topicLabel(t).toLowerCase().includes(s))));
   const rows = base.filter((q) => level === 'all' || q.difficulty === level);
 
@@ -116,21 +155,29 @@ function QuestionList() {
                 </button>
               ))}
             </div>
+            <div role="group" aria-label="Filter by database" className="lp-chips lp-chips-domain">
+              {(['all', 'company_hr', 'retail', 'campus'] as const).map((d) => (
+                <button key={d} type="button" aria-pressed={domain === d} onClick={() => setDomain(d)}>
+                  {d === 'all' ? 'All DBs' : DOMAIN_LABEL[d]}
+                </button>
+              ))}
+            </div>
             <input type="search" aria-label="Search questions" placeholder="Search questions" value={search} onChange={(e) => setSearch(e.target.value)} />
           </div>
           {topic && (
             <p className="lp-q-topic">Topic: <strong>{topicLabel(topic)}</strong> <button type="button" onClick={() => setTopic(null)}>Show all topics</button></p>
           )}
           {rows.length === 0 ? (
-            <p className="lp-q-empty">No questions match. Try another word or level.</p>
+            <p className="lp-q-empty">No questions match. Try another word, database, or level.</p>
           ) : (
             <div className="lp-table-box">
               <table>
-                <thead><tr><th scope="col">Question</th><th scope="col">Topic</th><th scope="col">Level</th><th scope="col" className="lp-num">XP</th></tr></thead>
+                <thead><tr><th scope="col">Question</th><th scope="col">Database</th><th scope="col">Topic</th><th scope="col">Level</th><th scope="col" className="lp-num">XP</th></tr></thead>
                 <tbody>
                   {rows.map((q) => (
                     <tr key={q.id}>
                       <th scope="row"><Link to={`/questions/${q.id}`}>{q.title}</Link></th>
+                      <td><span className="lp-q-domain-pill">{DOMAIN_LABEL[q.domain]}</span></td>
                       <td>{topicLabel(q.tags[0] ?? '')}</td>
                       <td className={`lp-d-${q.difficulty}`}>{q.difficulty}</td>
                       <td className="lp-num">{q.points}</td>
@@ -217,10 +264,11 @@ export default function PublicSite({ path }: { path: string }) {
   const id = path.startsWith('/questions/') ? path.slice('/questions/'.length) : null;
   const question = id ? allQuestions.find((q) => q.id === id) : undefined;
   const list = path.startsWith('/questions');
+  const visit = useVisit();
   return (
     <div className={`lp ${list ? 'lp-dark' : ''}`}>
       <SiteHeader />
-      <main>{path === '/privacy' ? <Privacy /> : question ? <QuestionPage question={question} /> : list ? <QuestionList /> : <Home />}</main>
+      <main>{path === '/privacy' ? <Privacy /> : question ? <QuestionPage question={question} /> : list ? <QuestionList key={visit} /> : <Home />}</main>
       <SiteFooter />
     </div>
   );

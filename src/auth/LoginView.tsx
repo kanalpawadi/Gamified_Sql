@@ -6,6 +6,7 @@ import { CLASS_SECTIONS } from '../data/sections';
 import { Link } from '../landing/SiteHeader';
 import { navigate } from '../landing/nav';
 import { readPending } from '../landing/pendingQuery';
+import heroSqlStudioImg from '../assets/images/hero-sql-studio.webp';
 import '../landing/landing.css';
 
 type Mode = 'login' | 'signup' | 'mam';
@@ -176,8 +177,11 @@ export function LoginView({ path }: { path: string }) {
           </>
         ) : (
           <>
+            <div className="lp-login-art">
+              <img src={heroSqlStudioImg} alt="SQLQuestByKP interactive SQL studio" />
+            </div>
             <h2>Learn SQL by writing SQL.</h2>
-            <p>Your solved questions, badges and certificates are saved to your account.</p>
+            <p>Your solved questions, XP streaks, badges and PDF certificates are saved to your account.</p>
           </>
         )}
       </aside>

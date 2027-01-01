@@ -82,7 +82,7 @@ code, pre, .mono { font-family: var(--font-code); }
 
 .app-layout {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   height: calc(100vh - var(--header-h));
   overflow: hidden;
 }
@@ -1061,7 +1061,7 @@ code, pre, .mono { font-family: var(--font-code); }
 /* ── Responsive ───────────────────────────────────────────────────────────────── */
 @media (max-width: 900px) {
   .app-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     height: auto;
     overflow: visible;
   }
@@ -1306,12 +1306,12 @@ button.lab-card { border-width: 1px; }
 .lab-qchip.done { background: var(--success-10); border-color: var(--success-30); color: var(--success); }
 .lab-qchip.done.active { background: var(--success); color: #fff; }
 
-.lab-solver-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+.lab-solver-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
 .lab-solver-left, .lab-solver-right { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 
 /* ── Lab creator ─────────────────────────────────────────────────────────────── */
 .lab-creator { max-width: 900px; }
-.lc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.lc-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
 .lc-questions { margin-top: 8px; }
 .lc-question {
   border: 1px solid var(--border);
@@ -1489,7 +1489,7 @@ button.lab-card { border-width: 1px; }
 /* Tablets & Mobile Screens (<= 900px) */
 @media (max-width: 900px) {
   .app-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     height: auto;
     overflow: visible;
   }
@@ -1505,7 +1505,7 @@ button.lab-card { border-width: 1px; }
   }
 
   .lab-solver-grid, .lc-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .mam-main {
@@ -1540,8 +1540,28 @@ button.lab-card { border-width: 1px; }
   }
 
   .labs-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* Laptops (just over 900px to 1500px): smaller top buttons; they move to a second row when
+   one row is not enough, and the page below takes the height that is left. */
+@media (min-width: 900.02px) and (max-width: 1500px) {
+  #root:has(> .app-header) { height: 100vh; }
+  #root:has(> .app-header) > .app-layout,
+  #root:has(> .app-header) > .mam-main { flex: 1 1 0; min-height: 0; height: auto; }
+
+  .app-header {
+    height: auto;
+    min-height: var(--header-h);
+    flex-wrap: wrap;
+    gap: 6px 8px;
+    padding: 8px 16px;
+  }
+  .app-header > .pill, .app-header > .points-badge, .header-right > * { flex-shrink: 0; white-space: nowrap; }
+  .header-question-title { min-width: 120px; }
+  .header-right { flex-shrink: 1; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+  .header-right .btn { padding: 4px 8px; font-size: 0.75rem; }
 }
 
 /* Mobile Devices (<= 600px) */
@@ -1589,7 +1609,7 @@ button.lab-card { border-width: 1px; }
   }
 
   .mam-stat-row {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 
   .approvals-filter-bar {
@@ -1632,7 +1652,7 @@ button.lab-card { border-width: 1px; }
 /* Extra Small Screens (<= 380px) */
 @media (max-width: 380px) {
   .mam-stat-row {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -2263,8 +2283,8 @@ button.lab-card { border-width: 1px; }
 }
 .itest-review-q { padding: 12px 0; border-bottom: 1px solid var(--primary-10); }
 .itest-review-q:first-child { padding-top: 0; }
-.itest-review-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; }
-@media (max-width: 720px) { .itest-review-cols { grid-template-columns: 1fr; } }
+.itest-review-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-top: 8px; }
+@media (max-width: 720px) { .itest-review-cols { grid-template-columns: minmax(0, 1fr); } }
 .itest-note {
   padding: 8px 12px; margin-bottom: 12px; border-radius: 6px; font-size: 0.85rem;
   background: var(--gold-10); border: 1px solid var(--gold-30);
@@ -2292,7 +2312,7 @@ button.lab-card { border-width: 1px; }
 
 /* ── External Tests (chit workbench) ──────────────────────────────────────── */
 .xt-grid { display: grid; grid-template-columns: minmax(280px, 2fr) 3fr; gap: 16px; align-items: start; }
-@media (max-width: 960px) { .xt-grid { grid-template-columns: 1fr; } }
+@media (max-width: 960px) { .xt-grid { grid-template-columns: minmax(0, 1fr); } }
 .xt-left, .xt-right { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .xt-statement { white-space: pre-wrap; }
 .xt-qlist { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
