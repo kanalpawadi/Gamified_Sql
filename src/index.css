@@ -70,7 +70,8 @@ code, pre, .mono { font-family: var(--font-code); }
   top: 0;
   z-index: 100;
   height: var(--header-h);
-  background: var(--primary);
+  background: linear-gradient(90deg, #1E2B4E 0%, #2B3A67 60%, #1E2B4E 100%);
+  border-bottom: 2px solid rgba(201, 162, 39, 0.55);
   color: #fff;
   display: flex;
   align-items: center;
@@ -152,6 +153,7 @@ code, pre, .mono { font-family: var(--font-code); }
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-sm);
   overflow: hidden;
+  transition: box-shadow 0.18s ease, border-color 0.18s ease;
 }
 
 .card-header {
@@ -203,6 +205,12 @@ code, pre, .mono { font-family: var(--font-code); }
 .ledger-card.ledger-gold::before { background: var(--gold); }
 .ledger-card.ledger-success::before { background: var(--success); }
 .ledger-card.ledger-error::before { background: var(--error); }
+
+/* ── Line icons (components/Icon.tsx) ─────────────────────────────────────────── */
+.ic { flex-shrink: 0; vertical-align: -0.2em; }
+.ic-star, .ic-play { fill: currentColor; }
+.streak-fire { color: #FFB454; }
+.badge-emoji, .badge-toast-emoji, .cert-seal { color: var(--gold); }
 
 /* ── Header Elements ─────────────────────────────────────────────────────────── */
 .header-logo {

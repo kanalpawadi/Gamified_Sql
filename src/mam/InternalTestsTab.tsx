@@ -14,6 +14,7 @@ import {
 } from '../tests/testsApi';
 import type { ChitDraft, TestDraft, TestResultRow } from '../tests/testsApi';
 import { SETUP_KEY } from '../tests/ChitWorkspace';
+import { Icon } from '../components/Icon';
 
 type Mode =
   | { kind: 'list' }
@@ -47,7 +48,7 @@ export function InternalTestsTab({ category = 'internal' }: { category?: Interna
           </p>
         </div>
         <div className="flex gap-8">
-          <button className="btn btn-ghost btn-sm" onClick={load}>↻ Refresh</button>
+          <button className="btn btn-ghost btn-sm" onClick={load}><Icon name="refresh" /> Refresh</button>
           <button className="btn btn-primary btn-sm" onClick={() => setMode({ kind: 'new' })}>+ New Test</button>
         </div>
       </div>
@@ -66,8 +67,8 @@ export function InternalTestsTab({ category = 'internal' }: { category?: Interna
               <div className="lab-card-top">
                 <span className={`pill ${t.published ? 'pill-easy' : 'pill-medium'}`}>{t.published ? 'Published' : 'Draft'}</span>
                 {t.results_released && <span className="pill pill-approved">Results released</span>}
-                {t.mode === 'random' && <span className="pill pill-basic" title="Each student gets a different random set">🎲 Random sets</span>}
-                {t.mode === 'chit' && <span className="pill pill-basic" title="Each student gets one chit">🎫 Chits</span>}
+                {t.mode === 'random' && <span className="pill pill-basic" title="Each student gets a different random set"><Icon name="dice" /> Random sets</span>}
+                {t.mode === 'chit' && <span className="pill pill-basic" title="Each student gets one chit"><Icon name="ticket" /> Chits</span>}
               </div>
               <h3 className="lab-card-title">{t.title}</h3>
               <p className="lab-card-desc">{t.description || <span className="text-muted">No description</span>}</p>
@@ -76,7 +77,7 @@ export function InternalTestsTab({ category = 'internal' }: { category?: Interna
                 {' · '}Sections: {t.target_sections.length ? t.target_sections.join(', ') : 'All'}
               </p>
               <div className="flex gap-8" style={{ flexWrap: 'wrap' }}>
-                <button className="btn btn-gold btn-sm" onClick={() => setMode({ kind: 'results', test: t })}>📊 Results &amp; grading</button>
+                <button className="btn btn-gold btn-sm" onClick={() => setMode({ kind: 'results', test: t })}><Icon name="chart" /> Results &amp; grading</button>
                 <button className="btn btn-ghost btn-sm" onClick={() => setMode({ kind: 'edit', test: t })}>Edit</button>
                 <button className="btn btn-ghost btn-sm" onClick={async () => { await updateTestFlags(t.id, { published: !t.published }); load(); }}>
                   {t.published ? 'Unpublish' : 'Publish'}
@@ -261,10 +262,10 @@ function TestCreator({ existing, onSaved, onCancel, category = 'internal' }: {
 
   return (
     <div className="ledger-card card lab-creator">
-      <div className="card-header"><span aria-hidden>{external ? '🎫' : '📝'}</span> {existing ? 'Edit' : 'Create'} {external ? 'External' : 'Internal'} Test</div>
+      <div className="card-header"><span aria-hidden>{external ? <Icon name="ticket" /> : <Icon name="test" />}</span> {existing ? 'Edit' : 'Create'} {external ? 'External' : 'Internal'} Test</div>
       <div className="card-body">
         {existing?.published && (
-          <div className="itest-note">⚠️ This test is published. Avoid changing questions or marks after students have started.</div>
+          <div className="itest-note"><Icon name="warning" /> This test is published. Avoid changing questions or marks after students have started.</div>
         )}
         <div className="lc-grid">
           <label className="auth-field"><span>Title</span>
@@ -299,12 +300,12 @@ function TestCreator({ existing, onSaved, onCancel, category = 'internal' }: {
           <div className="itest-mode" role="radiogroup">
             <label className={`itest-mode-opt ${mode === 'fixed' ? 'on' : ''}`}>
               <input type="radio" name="itest-mode" checked={mode === 'fixed'} onChange={() => setMode('fixed')} />
-              <strong>✍️ Write questions myself</strong>
+              <strong><Icon name="write" /> Write questions myself</strong>
               <span className="text-xs text-muted">Every student answers the same questions.</span>
             </label>
             <label className={`itest-mode-opt ${mode === 'random' ? 'on' : ''}`}>
               <input type="radio" name="itest-mode" checked={mode === 'random'} onChange={() => setMode('random')} />
-              <strong>🎲 Random set from a topic bundle</strong>
+              <strong><Icon name="dice" /> Random set from a topic bundle</strong>
               <span className="text-xs text-muted">Paste topic-wise questions; each student gets a different set.</span>
             </label>
           </div>
@@ -362,7 +363,7 @@ function TestCreator({ existing, onSaved, onCancel, category = 'internal' }: {
                       value={q.marks} onChange={(e) => patchQ(q.id, { marks: Number(e.target.value) })} />
                   </label>
                   {questions.length > 1 && (
-                    <button className="btn btn-ghost btn-sm" type="button" onClick={() => setQuestions((qs) => qs.filter((x) => x.id !== q.id))}>✕ Remove</button>
+                    <button className="btn btn-ghost btn-sm" type="button" onClick={() => setQuestions((qs) => qs.filter((x) => x.id !== q.id))}><Icon name="x" /> Remove</button>
                   )}
                 </div>
               </div>
@@ -520,23 +521,23 @@ function TestResults({ test: initial, onBack }: { test: InternalTest; onBack: ()
           </p>
         </div>
         <div className="flex gap-8" style={{ flexWrap: 'wrap' }}>
-          <button className="btn btn-ghost btn-sm" onClick={() => { setRows(null); load(); }}>↻ Refresh</button>
+          <button className="btn btn-ghost btn-sm" onClick={() => { setRows(null); load(); }}><Icon name="refresh" /> Refresh</button>
           <button className="btn btn-primary btn-sm" onClick={gradeAll} disabled={busy !== null || ungraded.length === 0}>
-            🤖 Grade all with AI ({ungraded.length})
+            <Icon name="bot" /> Grade all with AI ({ungraded.length})
           </button>
           <button className={`btn btn-sm ${test.results_released ? 'btn-ghost' : 'btn-gold'}`} onClick={toggleRelease} disabled={busy !== null}>
-            {test.results_released ? '🙈 Hide results' : '📢 Release results'}
+            {test.results_released ? <><Icon name="eye-off" /> Hide results</> : <><Icon name="announce" /> Release results</>}
           </button>
           <button className="btn btn-ghost btn-sm" onClick={() => rows && exportTestResultsCSV(test, rows)} disabled={!rows?.length}>
-            📥 Export CSV
+            <Icon name="download" /> Export CSV
           </button>
         </div>
       </div>
 
-      {progress && <div className="itest-note">⏳ {progress}</div>}
+      {progress && <div className="itest-note"><Icon name="waiting" /> {progress}</div>}
       {message && (
         <div className={`itest-msg itest-msg-${message.type}`} role={message.type === 'error' ? 'alert' : 'status'}>
-          {message.type === 'success' ? '✓ ' : '⚠️ '}{message.text}
+          {message.type === 'success' ? <><Icon name="check" />{' '}</> : <><Icon name="warning" />{' '}</>}{message.text}
         </div>
       )}
 
@@ -552,7 +553,7 @@ function TestResults({ test: initial, onBack }: { test: InternalTest; onBack: ()
         <span className={`pill ${test.results_released ? 'pill-approved' : 'pill-pending'}`}>
           {test.results_released ? 'Results visible to students' : 'Results hidden from students'}
         </span>
-        <input type="text" className="approval-search-input" placeholder="🔍 Search name, PRN, section…" value={search} onChange={(e) => setSearch(e.target.value)} />
+        <input type="text" className="approval-search-input" placeholder="Search name, PRN, section…" value={search} onChange={(e) => setSearch(e.target.value)} />
       </div>
 
       <div className="ledger-card card">
@@ -589,7 +590,7 @@ function TestResults({ test: initial, onBack }: { test: InternalTest; onBack: ()
                       <td>{g ? `${g.percent}%` : '—'}</td>
                       <td>
                         {!g ? <span className="text-muted">—</span>
-                          : g.reviewed_at ? <span className="pill pill-approved">✓ Reviewed</span>
+                          : g.reviewed_at ? <span className="pill pill-approved"><Icon name="check" /> Reviewed</span>
                           : <span className="pill pill-pending">AI only</span>}
                       </td>
                       <td>
@@ -604,7 +605,7 @@ function TestResults({ test: initial, onBack }: { test: InternalTest; onBack: ()
                             <button className="btn btn-sm btn-ghost" style={{ padding: '3px 10px', fontSize: '0.78rem' }}
                               disabled={busy !== null}
                               onClick={async () => { setBusy(r.student.id); setMessage(null); await gradeOne(r); setProgress(null); setBusy(null); }}>
-                              {busy === r.student.id ? 'Grading…' : '🤖 AI grade'}
+                              {busy === r.student.id ? 'Grading…' : <><Icon name="bot" /> AI grade</>}
                             </button>
                           )}
                           {st === 'in_progress' && (
@@ -616,7 +617,7 @@ function TestResults({ test: initial, onBack }: { test: InternalTest; onBack: ()
                                 if (res.error) setMessage({ type: 'error', text: res.error });
                                 load();
                               }}>
-                              ⏹ Force submit
+                              <Icon name="stop" /> Force submit
                             </button>
                           )}
                           {st === 'submitted' && (
@@ -678,7 +679,7 @@ function ReviewModal({
     <div className="itest-modal-backdrop" onClick={() => !busy && onClose()}>
       <div className="ledger-card card itest-modal itest-modal-wide" onClick={(e) => e.stopPropagation()}>
         <div className="card-header">
-          <span aria-hidden>🧾</span> {row.student.full_name} {row.student.prn ? `(${row.student.prn})` : ''}
+          <span aria-hidden><Icon name="receipt" /></span> {row.student.full_name} {row.student.prn ? `(${row.student.prn})` : ''}
           <span className="shortcut-hint">Attempt {row.latest?.attempt_no}</span>
         </div>
         <div className="card-body itest-review-body">
@@ -687,7 +688,7 @@ function ReviewModal({
           )}
           {row.latest?.chit && (
             <div className="itest-review-q">
-              <strong>🎫 {row.latest.chit.title}</strong>
+              <strong><Icon name="ticket" /> {row.latest.chit.title}</strong>
               {row.latest.chit.statement && <p className="text-sm xt-statement" style={{ margin: '4px 0' }}>{row.latest.chit.statement}</p>}
               <div className="text-xs text-muted">Student's tables &amp; data</div>
               <pre className="itest-code">{(answers[SETUP_KEY] ?? '').trim() || '— none —'}</pre>
@@ -716,7 +717,7 @@ function ReviewModal({
                     <pre className="itest-code">{answerKey[q.id]?.trim() || '— none —'}</pre>
                   </div>}
                 </div>
-                {ai && <p className="text-sm" style={{ margin: '4px 0 0' }}>🤖 AI: <strong>{ai.marks}/{ai.max}</strong> — {ai.feedback}</p>}
+                {ai && <p className="text-sm" style={{ margin: '4px 0 0' }}><Icon name="bot" /> AI: <strong>{ai.marks}/{ai.max}</strong> — {ai.feedback}</p>}
               </div>
             );
           })}
@@ -729,11 +730,11 @@ function ReviewModal({
               <button className="btn btn-ghost btn-sm" onClick={onClose} disabled={busy !== null}>Cancel</button>
               <button className="btn btn-ghost btn-sm" disabled={busy !== null}
                 onClick={async () => { setBusy('ai'); setError(null); await onRegrade(); setBusy(null); }}>
-                {busy === 'ai' ? 'Grading…' : grade?.ai_graded_at ? '🤖 Re-run AI' : '🤖 Grade with AI'}
+                {busy === 'ai' ? 'Grading…' : grade?.ai_graded_at ? <><Icon name="bot" /> Re-run AI</> : <><Icon name="bot" /> Grade with AI</>}
               </button>
               <button className="btn btn-gold btn-sm" disabled={busy !== null}
                 onClick={async () => { setBusy('save'); const err = await onSave(marks); setBusy(null); if (err) setError(err); }}>
-                {busy === 'save' ? 'Saving…' : '✓ Approve marks'}
+                {busy === 'save' ? 'Saving…' : <><Icon name="check" /> Approve marks</>}
               </button>
             </div>
           </div>
@@ -784,7 +785,7 @@ function BundleEditor({
     const next = append ? [...pool, ...parsed] : parsed;
     setPool(next);
     setBundleText('');
-    setMessage(`✓ Read ${parsed.length} question(s) in ${groupByTopic(parsed).length} topic(s). Check them below.`);
+    setMessage(`Read ${parsed.length} question(s) in ${groupByTopic(parsed).length} topic(s). Check them below.`);
   };
 
   const patch = (id: string, prompt: string) => setPool(pool.map((q) => (q.id === id ? { ...q, prompt } : q)));
@@ -807,10 +808,10 @@ function BundleEditor({
       </label>
       <div className="flex gap-8" style={{ marginTop: 8, flexWrap: 'wrap' }}>
         <button className="btn btn-primary btn-sm" type="button" disabled={!bundleText.trim()} onClick={() => read(false)}>
-          📥 {pool.length ? 'Replace with these questions' : 'Read questions'}
+          <Icon name="download" /> {pool.length ? 'Replace with these questions' : 'Read questions'}
         </button>
         {pool.length > 0 && (
-          <button className="btn btn-ghost btn-sm" type="button" disabled={!bundleText.trim()} onClick={() => read(true)}>➕ Add to the bundle</button>
+          <button className="btn btn-ghost btn-sm" type="button" disabled={!bundleText.trim()} onClick={() => read(true)}><Icon name="plus" /> Add to the bundle</button>
         )}
       </div>
       {message && <div className="itest-note" style={{ marginTop: 8 }}>{message}</div>}
@@ -832,7 +833,7 @@ function BundleEditor({
       {pool.length > 0 && (
         <div className={`itest-note ${cnt > pool.length ? 'itest-note-warn' : ''}`} style={{ marginTop: 12 }}>
           {cnt > pool.length
-            ? <>⚠️ The bundle has only <strong>{pool.length}</strong> questions but each student needs <strong>{cnt}</strong>. Add questions or lower the number.</>
+            ? <><Icon name="warning" /> The bundle has only <strong>{pool.length}</strong> questions but each student needs <strong>{cnt}</strong>. Add questions or lower the number.</>
             : <>
                 Bundle: <strong>{pool.length}</strong> questions in <strong>{groups.length}</strong> topics.
                 Each student gets <strong>{cnt}</strong> random questions × {each} marks = <strong>{cnt * each}</strong> marks
@@ -846,7 +847,7 @@ function BundleEditor({
       {pool.length > 0 && (
         <div style={{ marginTop: 12 }}>
           <button className="btn btn-ghost btn-sm" type="button" onClick={() => setSample(pickSampleSet(pool, cnt))} disabled={cnt <= 0}>
-            🎲 {sample ? 'Pick another sample' : 'Preview a sample student set'}
+            <Icon name="dice" /> {sample ? 'Pick another sample' : 'Preview a sample student set'}
           </button>
           {sample && (
             <ol className="itest-sample">
@@ -873,7 +874,7 @@ function BundleEditor({
             <div key={q.id} className="itest-pool-row">
               <span className="lc-qnum">{i + 1}</span>
               <textarea className="auth-input" rows={1} value={q.prompt} onChange={(e) => patch(q.id, e.target.value)} />
-              <button className="btn btn-ghost btn-sm" type="button" onClick={() => remove(q.id)} aria-label="Remove question">✕</button>
+              <button className="btn btn-ghost btn-sm" type="button" onClick={() => remove(q.id)} aria-label="Remove question"><Icon name="x" /></button>
             </div>
           ))}
         </div>
@@ -927,7 +928,7 @@ function ChitEditor({ chits, setChits, loading }: {
     setText('');
     const qs = parsed.reduce((n, c) => n + c.questions.length, 0);
     const ans = parsed.reduce((n, c) => n + c.questions.filter((q) => q.reference).length, 0);
-    setMessage(`✓ Read ${parsed.length} chit(s), ${qs} question(s), ${ans} correct quer${ans === 1 ? 'y' : 'ies'}. Check them below and fix anything that was split wrongly.`);
+    setMessage(`Read ${parsed.length} chit(s), ${qs} question(s), ${ans} correct quer${ans === 1 ? 'y' : 'ies'}. Check them below and fix anything that was split wrongly.`);
     setOpen(parsed[0]?.id ?? null);
   };
 
@@ -952,10 +953,10 @@ function ChitEditor({ chits, setChits, loading }: {
       </label>
       <div className="flex gap-8 items-center" style={{ marginTop: 8, flexWrap: 'wrap' }}>
         <button className="btn btn-primary btn-sm" type="button" disabled={!text.trim()} onClick={() => read(false)}>
-          📥 {chits.length ? 'Replace with these chits' : 'Read chits'}
+          <Icon name="download" /> {chits.length ? 'Replace with these chits' : 'Read chits'}
         </button>
         {chits.length > 0 && (
-          <button className="btn btn-ghost btn-sm" type="button" disabled={!text.trim()} onClick={() => read(true)}>➕ Add these chits</button>
+          <button className="btn btn-ghost btn-sm" type="button" disabled={!text.trim()} onClick={() => read(true)}><Icon name="plus" /> Add these chits</button>
         )}
         <label className="text-xs text-muted" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           Marks per question when not written as [5]
@@ -969,7 +970,7 @@ function ChitEditor({ chits, setChits, loading }: {
         <div className={`itest-note ${uneven ? 'itest-note-warn' : ''}`} style={{ marginTop: 12 }}>
           <strong>{chits.length}</strong> chit(s). Each student gets one, rotated so every chit is used about equally.
           {uneven
-            ? <> ⚠️ Chits have different totals ({totals.join(', ')} marks) — percentages stay fair, but you may want equal marks.</>
+            ? <> <Icon name="warning" /> Chits have different totals ({totals.join(', ')} marks) — percentages stay fair, but you may want equal marks.</>
             : <> Every chit is worth <strong>{totals[0]}</strong> marks.</>}
         </div>
       )}
@@ -985,7 +986,7 @@ function ChitEditor({ chits, setChits, loading }: {
             <span className="text-xs text-muted" style={{ whiteSpace: 'nowrap' }}>{c.questions.length} Qs · {chitTotal(c)} marks</span>
             <button className="btn btn-ghost btn-sm" type="button" onClick={() => {
               if (confirm(`Remove “${c.title || `Chit ${ci + 1}`}”?`)) setChits(chits.filter((x) => x.id !== c.id));
-            }}>✕</button>
+            }} aria-label="Remove chit"><Icon name="x" /></button>
           </div>
           {open === c.id && (
             <div style={{ marginTop: 8 }}>
@@ -1003,7 +1004,7 @@ function ChitEditor({ chits, setChits, loading }: {
                           value={q.marks} onChange={(e) => patchQ(c.id, q.id, { marks: Number(e.target.value) })} />
                       </label>
                       <button className="btn btn-ghost btn-sm" type="button"
-                        onClick={() => patchChit(c.id, { questions: c.questions.filter((x) => x.id !== q.id) })}>✕</button>
+                        onClick={() => patchChit(c.id, { questions: c.questions.filter((x) => x.id !== q.id) })} aria-label="Remove question"><Icon name="x" /></button>
                     </div>
                   </div>
                   <textarea className="auth-input" rows={2} value={q.prompt} onChange={(e) => patchQ(c.id, q.id, { prompt: e.target.value })} placeholder="Question" />

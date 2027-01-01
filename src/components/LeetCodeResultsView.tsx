@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import type { QueryResult, GradingResult } from '../engine/sqlEngine';
+import { Icon } from './Icon';
 
 interface LeetCodeResultsViewProps {
   runResult?: QueryResult | null;
@@ -37,12 +38,12 @@ export function LeetCodeResultsView({
   if (!runResult && !gradingResult) {
     return (
       <div className="leetcode-results-empty">
-        <div className="leetcode-empty-icon">▶</div>
+        <div className="leetcode-empty-icon"><Icon name="play" /></div>
         <div className="leetcode-empty-text">No results yet</div>
         <div className="leetcode-empty-subtext">Click <strong>Execute Query</strong> to run your SQL query and test against expected output.</div>
         {onExecute && (
           <button className="btn btn-primary btn-sm mt-12" onClick={onExecute}>
-            ▶ Run Query
+            <Icon name="play" /> Run Query
           </button>
         )}
       </div>
@@ -68,15 +69,15 @@ export function LeetCodeResultsView({
             <div className="leetcode-status-badge">
               {passed ? (
                 <>
-                  <span className="badge-symbol">✓</span> Accepted
+                  <span className="badge-symbol"><Icon name="check" /></span> Accepted
                 </>
               ) : isError ? (
                 <>
-                  <span className="badge-symbol">⚠️</span> Runtime Error
+                  <span className="badge-symbol"><Icon name="warning" /></span> Runtime Error
                 </>
               ) : (
                 <>
-                  <span className="badge-symbol">✗</span> Wrong Answer
+                  <span className="badge-symbol"><Icon name="x" /></span> Wrong Answer
                 </>
               )}
             </div>
@@ -99,7 +100,7 @@ export function LeetCodeResultsView({
         <div className="leetcode-verdict-bar verdict-info">
           <div className="leetcode-verdict-left">
             <div className="leetcode-status-badge info">
-              <span className="badge-symbol">ℹ️</span> Executed Successfully
+              <span className="badge-symbol"><Icon name="info" /></span> Executed Successfully
             </div>
             <div className="leetcode-metrics">
               <span className="metric-item">
@@ -127,7 +128,7 @@ export function LeetCodeResultsView({
                 className={`leetcode-out-tab ${activeOutputTab === 'actual' ? 'active' : ''}`}
                 onClick={() => setActiveOutputTab('actual')}
               >
-                <span>📊 Your Output</span>
+                <span><Icon name="chart" /> Your Output</span>
                 <span className="tab-count-badge">{runResult.rows.length}</span>
               </button>
             )}
@@ -137,7 +138,7 @@ export function LeetCodeResultsView({
                 className={`leetcode-out-tab ${activeOutputTab === 'expected' ? 'active' : ''}`}
                 onClick={() => setActiveOutputTab('expected')}
               >
-                <span>🎯 Expected Output</span>
+                <span><Icon name="target" /> Expected Output</span>
                 <span className="tab-count-badge">{gradingResult.expectedResult.rows.length}</span>
               </button>
             )}
@@ -147,7 +148,7 @@ export function LeetCodeResultsView({
                 className={`leetcode-out-tab ${activeOutputTab === 'diff' ? 'active' : ''}`}
                 onClick={() => setActiveOutputTab('diff')}
               >
-                <span>🔍 Diff Analysis</span>
+                <span><Icon name="search" /> Diff Analysis</span>
               </button>
             )}
           </div>
@@ -238,9 +239,9 @@ export function LeetCodeResultsView({
             )}
 
             <div className="leetcode-diff-chips">
-              <span className="diff-chip pass">✓ {gradingResult.diff.matchingRows} Matching Rows</span>
+              <span className="diff-chip pass"><Icon name="check" /> {gradingResult.diff.matchingRows} Matching Rows</span>
               {gradingResult.diff.missingRows.length > 0 && (
-                <span className="diff-chip fail">✗ {gradingResult.diff.missingRows.length} Missing Rows</span>
+                <span className="diff-chip fail"><Icon name="x" /> {gradingResult.diff.missingRows.length} Missing Rows</span>
               )}
               {gradingResult.diff.extraRows.length > 0 && (
                 <span className="diff-chip warn">+ {gradingResult.diff.extraRows.length} Extra Rows</span>
@@ -250,7 +251,7 @@ export function LeetCodeResultsView({
             {/* Missing rows grid */}
             {gradingResult.diff.missingRows.length > 0 && (
               <div className="leetcode-diff-section mt-12">
-                <div className="diff-section-title text-fail">❌ Missing Rows in Your Result:</div>
+                <div className="diff-section-title text-fail"><Icon name="wrong" /> Missing Rows in Your Result:</div>
                 <div className="leetcode-grid-wrapper">
                   <table className="leetcode-grid">
                     <thead>
@@ -281,7 +282,7 @@ export function LeetCodeResultsView({
             {/* Extra rows grid */}
             {gradingResult.diff.extraRows.length > 0 && (
               <div className="leetcode-diff-section mt-12">
-                <div className="diff-section-title text-warn">⚠️ Extra Rows (Unmatched):</div>
+                <div className="diff-section-title text-warn"><Icon name="warning" /> Extra Rows (Unmatched):</div>
                 <div className="leetcode-grid-wrapper">
                   <table className="leetcode-grid">
                     <thead>

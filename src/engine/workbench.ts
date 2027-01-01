@@ -200,7 +200,7 @@ function describeOk(sql: string, changes: number): string {
 function friendlyError(sql: string, msg: string): string {
   const w = firstWords(sql, 4);
   if (/^alter table/.test(w) && /\b(modify|change|add\s+constraint|drop\s+constraint|add\s+(?:primary|foreign|unique|check)|alter\s+column)\b/i.test(sql)) {
-    return `${msg}\nℹ️ This practice database can't run this form of ALTER TABLE. Your answer is still saved and checked by your teacher — you can also put the constraint directly in CREATE TABLE to test it.`;
+    return `${msg}\nThis practice database can't run this form of ALTER TABLE. Your answer is still saved and checked by your teacher — you can also put the constraint directly in CREATE TABLE to test it.`;
   }
   if (/foreign key constraint failed/i.test(msg)) return `${msg} — a row points to a parent row that doesn't exist (or is still referenced).`;
   if (/unique constraint failed/i.test(msg)) return `${msg} — duplicate value for a PRIMARY KEY / UNIQUE column.`;

@@ -7,6 +7,7 @@ import { createLab, updateLab } from '../labs/labsApi';
 import type { LabDraft } from '../labs/labsApi';
 import { SchemaBlock } from '../components/SchemaBlock';
 import { CLASS_SECTIONS } from '../data/sections';
+import { Icon } from '../components/Icon';
 
 const DOMAINS: { value: Domain; label: string }[] = [
   { value: 'company_hr', label: 'Company / HR' },
@@ -147,7 +148,7 @@ export function LabCreator({
 
   return (
     <div className="ledger-card card lab-creator">
-      <div className="card-header"><span aria-hidden>🧪</span> {existing ? 'Edit Lab Experiment' : 'Create Lab Experiment'}</div>
+      <div className="card-header"><span aria-hidden><Icon name="lab" /></span> {existing ? 'Edit Lab Experiment' : 'Create Lab Experiment'}</div>
       <div className="card-body">
         <div className="lc-grid">
           <label className="auth-field"><span>Title</span>
@@ -229,7 +230,7 @@ export function LabCreator({
         <div className="lc-questions">
           <div className="flex items-center justify-between" style={{ margin: '16px 0 8px' }}>
             <strong>Questions ({questions.length})</strong>
-            <button className="btn btn-ghost btn-sm" onClick={validateReferences} type="button">✓ Validate reference queries</button>
+            <button className="btn btn-ghost btn-sm" onClick={validateReferences} type="button"><Icon name="check" /> Validate reference queries</button>
           </div>
 
           {questions.map((q, i) => {
@@ -239,7 +240,7 @@ export function LabCreator({
                 <div className="flex items-center justify-between" style={{ marginBottom: 6 }}>
                   <span className="lc-qnum">Q{i + 1}</span>
                   {questions.length > 1 && (
-                    <button className="btn btn-ghost btn-sm" onClick={() => removeQ(q.id)} type="button" aria-label={`Remove question ${i + 1}`}>✕ Remove</button>
+                    <button className="btn btn-ghost btn-sm" onClick={() => removeQ(q.id)} type="button" aria-label={`Remove question ${i + 1}`}><Icon name="x" /> Remove</button>
                   )}
                 </div>
                 <textarea className="auth-input" rows={2} value={q.prompt} onChange={(e) => patchQ(q.id, { prompt: e.target.value })} placeholder="Prompt shown to students" />
@@ -257,11 +258,11 @@ export function LabCreator({
                     <option value="statement">Statement match — text compare (DDL like ALTER…MODIFY)</option>
                   </select>
                 </div>
-                {v === 'ok' && <div className="lc-valid ok">✓ Valid query</div>}
-                {v === 'textok' && <div className="lc-valid ok">✓ Statement-match question (text, not executed)</div>}
+                {v === 'ok' && <div className="lc-valid ok"><Icon name="check" /> Valid query</div>}
+                {v === 'textok' && <div className="lc-valid ok"><Icon name="check" /> Statement-match question (text, not executed)</div>}
                 {v === 'pending' && <div className="lc-valid">Checking…</div>}
                 {v === 'empty' && <div className="lc-valid err">Reference SQL is empty</div>}
-                {v?.startsWith('err:') && <div className="lc-valid err">✗ {v.slice(4)}</div>}
+                {v?.startsWith('err:') && <div className="lc-valid err"><Icon name="x" /> {v.slice(4)}</div>}
               </div>
             );
           })}

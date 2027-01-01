@@ -7,6 +7,7 @@ import {
   disablePush, enablePush, getMyNotifications, getPushState, markNotificationsSeen,
 } from './notifyApi';
 import type { AppNotification, PushState } from './notifyApi';
+import { Icon } from '../components/Icon';
 
 const REFRESH_MS = 5 * 60_000;
 const ASK_AGAIN_MS = 14 * 86_400_000;
@@ -118,7 +119,7 @@ export function NotificationBell({ userId }: { userId: string }) {
         aria-expanded={open}
         aria-label={unseen.length ? `Notifications, ${unseen.length} new` : 'Notifications'}
       >
-        🔔{unseen.length > 0 && <span className="nt-count" aria-hidden>{unseen.length > 9 ? '9+' : unseen.length}</span>}
+        <Icon name="bell" />{unseen.length > 0 && <span className="nt-count" aria-hidden>{unseen.length > 9 ? '9+' : unseen.length}</span>}
       </button>
 
       {open && createPortal(

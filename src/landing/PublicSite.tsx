@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Award, FlaskConical, Lightbulb, Sparkles, Terminal, Trophy } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { allQuestions } from '../data/index';
 import type { Question } from '../data/index';
 import { LeetCodeSchemaView } from '../components/LeetCodeSchemaView';
@@ -8,6 +8,12 @@ import { Link, SiteFooter, SiteHeader } from './SiteHeader';
 import { DOMAIN_LABEL, TryQuestion } from './TryQuestion';
 import { DomainShowcase } from './DomainShowcase';
 import heroSqlStudioImg from '../assets/images/hero-sql-studio.webp';
+import mistakesIcon from '../assets/images/icon-mistakes.webp';
+import hintsIcon from '../assets/images/icon-hints.webp';
+import xpIcon from '../assets/images/icon-xp.webp';
+import certificatesIcon from '../assets/images/icon-certificates.webp';
+import labsIcon from '../assets/images/icon-labs.webp';
+import testsIcon from '../assets/images/icon-tests.webp';
 import './landing.css';
 
 const HERO_ID = 'i006';
@@ -20,18 +26,18 @@ const countOf = (d: Question['difficulty']) => allQuestions.filter((q) => q.diff
 
 // Same levels and counts as the filter buttons these link to.
 const LEVELS = [
-  { id: 'easy', n: countOf('easy'), name: 'Easy', text: 'SELECT, WHERE, ORDER BY, LIKE, COUNT, SUM and AVG' },
-  { id: 'medium', n: countOf('medium'), name: 'Medium', text: 'JOIN, GROUP BY, HAVING, self joins and subqueries' },
-  { id: 'hard', n: countOf('hard'), name: 'Hard', text: 'CTEs, RANK, LEAD, PARTITION BY and NOT EXISTS' },
-];
+  { id: 'easy', n: countOf('easy'), name: 'Easy', text: 'SELECT, WHERE, ORDER BY, LIKE, COUNT, SUM and AVG', topics: ['SELECT', 'WHERE', 'ORDER BY', 'COUNT'] },
+  { id: 'medium', n: countOf('medium'), name: 'Medium', text: 'JOIN, GROUP BY, HAVING, self joins and subqueries', topics: ['JOIN', 'GROUP BY', 'HAVING', 'Subqueries'] },
+  { id: 'hard', n: countOf('hard'), name: 'Hard', text: 'CTEs, RANK, LEAD, PARTITION BY and NOT EXISTS', topics: ['CTE', 'RANK()', 'PARTITION BY', 'EXISTS'] },
+] as const;
 
 const INSIDE = [
-  { Icon: Sparkles, title: 'Mistakes explained', text: 'Forgot a WHERE or used the wrong JOIN? It names the gap, not just “wrong answer”.' },
-  { Icon: Lightbulb, title: 'Hints when stuck', text: 'Open hints one at a time. Some cost a little XP.' },
-  { Icon: Trophy, title: 'XP, streaks and badges', text: 'Earn badges such as JOIN Master and Week Warrior.' },
-  { Icon: Award, title: 'Certificates', text: 'Download a PDF certificate for what you complete.' },
-  { Icon: FlaskConical, title: 'Lab experiments', text: 'For college students. Your teacher approves you first.' },
-  { Icon: Terminal, title: 'External tests', text: 'For approved students: lab exams in a MySQL or PL/SQL style workbench.' },
+  { icon: mistakesIcon, title: 'Mistakes explained', text: 'Forgot a WHERE or used the wrong JOIN? It names the gap, not just “wrong answer”.' },
+  { icon: hintsIcon, title: 'Hints when stuck', text: 'Open hints one at a time. Some cost a little XP.' },
+  { icon: xpIcon, title: 'XP, streaks and badges', text: 'Earn badges such as JOIN Master and Week Warrior.' },
+  { icon: certificatesIcon, title: 'Certificates', text: 'Download a PDF certificate for what you complete.' },
+  { icon: labsIcon, title: 'Lab experiments', text: 'For college students. Your teacher approves you first.' },
+  { icon: testsIcon, title: 'External tests', text: 'For approved students: lab exams in a MySQL or PL/SQL style workbench.' },
 ] as const;
 
 const TOPIC_LABEL: Record<string, string> = { cte: 'CTE', join: 'JOIN', where: 'WHERE', having: 'HAVING', group_by: 'GROUP BY', order_by: 'ORDER BY', case: 'CASE', union: 'UNION', null: 'NULL', like: 'LIKE' };
@@ -78,17 +84,29 @@ function Home() {
       <DomainShowcase />
 
       <section className="lp-wrap lp-levels">
-        <h2>Start easy, end with window functions</h2>
-        <div>
+        <div className="lp-levels-intro">
+          <span className="lp-eyebrow">Structured Learning Path</span>
+          <h2>Start easy, end with window functions</h2>
+          <p>Progress from foundational queries to analytical SQL used in real engineering teams.</p>
+        </div>
+        <div className="lp-levels-list">
           {LEVELS.map((l) => (
             <Link
               key={l.name}
               to={`/questions?level=${l.id}`}
-              className="lp-level lp-level-link"
+              className={`lp-level lp-level-link lp-level-${l.id}`}
             >
-              <span className="lp-level-n">{l.n}</span>
-              <span className="lp-level-name">{l.name}</span>
-              <span className="lp-level-text">{l.text}</span>
+              <div className="lp-level-top">
+                <span className="lp-level-n">{l.n}</span>
+                <div className="lp-level-meta">
+                  <span className="lp-level-name">{l.name}</span>
+                  <span className="lp-level-text">{l.text}</span>
+                </div>
+                <ArrowRight size={18} className="lp-level-arrow" aria-hidden="true" />
+              </div>
+              <div className="lp-level-topics">
+                {l.topics.map((t) => <span key={t}>{t}</span>)}
+              </div>
             </Link>
           ))}
         </div>
@@ -98,9 +116,9 @@ function Home() {
         <div className="lp-wrap">
           <h2>What you get after logging in</h2>
           <div className="lp-inside-grid">
-            {INSIDE.map(({ Icon, title, text }) => (
+            {INSIDE.map(({ icon, title, text }) => (
               <div key={title} className="lp-inside-card">
-                <span className="lp-inside-icon" aria-hidden="true"><Icon size={20} /></span>
+                <img src={icon} alt="" width={76} height={76} loading="lazy" className="lp-inside-icon" />
                 <h3>{title}</h3>
                 <p>{text}</p>
               </div>

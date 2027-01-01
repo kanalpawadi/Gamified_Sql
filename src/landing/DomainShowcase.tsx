@@ -1,72 +1,75 @@
 import { useMemo, useState } from 'react';
-import { ArrowRight, Database, KeyRound, Table2 } from 'lucide-react';
+import { ArrowRight, Check, Copy, Database, KeyRound, Table2 } from 'lucide-react';
 import { domainSchemas, type Domain } from '../data/domains';
 import { allQuestions } from '../data/index';
 import { parseSchemaSync } from '../lib/schemaParser';
 import { Link } from './SiteHeader';
 import domainHrImg from '../assets/images/domain-hr.webp';
+import domainCampusImg from '../assets/images/domain-campus.webp';
 
 function RetailIllustration() {
   return (
-    <svg viewBox="0 0 320 220" className="lp-domain-svg" aria-hidden="true">
-      <rect width="320" height="220" rx="12" fill="#FAF6EF" />
-      {/* Subtle grid */}
-      <circle cx="268" cy="46" r="24" fill="#C9A227" fillOpacity="0.16" />
-      <circle cx="52" cy="172" r="18" fill="#2B3A67" fillOpacity="0.08" />
-      {/* Storefront / Order ledger card */}
-      <rect x="64" y="34" width="192" height="128" rx="12" fill="#FFFFFF" stroke="#D9D0C1" strokeWidth="2" />
-      <path d="M64 46a12 12 0 0 1 12-12h168a12 12 0 0 1 12 12v22H64V46z" fill="#2B3A67" />
-      {/* Awning scallops */}
-      <circle cx="88" cy="68" r="10" fill="#C9A227" />
-      <circle cx="112" cy="68" r="10" fill="#FAF6EF" />
-      <circle cx="136" cy="68" r="10" fill="#C9A227" />
-      <circle cx="160" cy="68" r="10" fill="#FAF6EF" />
-      <circle cx="184" cy="68" r="10" fill="#C9A227" />
-      <circle cx="208" cy="68" r="10" fill="#FAF6EF" />
-      <circle cx="232" cy="68" r="10" fill="#C9A227" />
-      {/* Order rows */}
-      <rect x="82" y="92" width="76" height="10" rx="5" fill="#2B3A67" fillOpacity="0.85" />
-      <rect x="172" y="92" width="66" height="10" rx="5" fill="#C9A227" />
-      <rect x="82" y="112" width="108" height="8" rx="4" fill="#CBD2E1" />
-      <rect x="82" y="128" width="90" height="8" rx="4" fill="#CBD2E1" />
-      <rect x="200" y="114" width="38" height="22" rx="6" fill="#3E7A4C" fillOpacity="0.16" />
-      <circle cx="219" cy="125" r="5" fill="#3E7A4C" />
-      {/* Floating parcel & tag */}
-      <rect x="34" y="118" width="54" height="54" rx="10" fill="#FFFFFF" stroke="#D9D0C1" strokeWidth="2" />
-      <rect x="46" y="132" width="30" height="24" rx="4" fill="#C9A227" />
-      <path d="M46 141h30" stroke="#FAF6EF" strokeWidth="2.5" />
-      <rect x="220" y="138" width="72" height="50" rx="10" fill="#FFFFFF" stroke="#D9D0C1" strokeWidth="2" />
-      <rect x="234" y="164" width="10" height="14" rx="3" fill="#2B3A67" />
-      <rect x="249" y="154" width="10" height="24" rx="3" fill="#D65A4A" />
-      <rect x="264" y="148" width="10" height="30" rx="3" fill="#C9A227" />
-    </svg>
-  );
-}
+    <svg viewBox="0 0 360 240" className="lp-domain-svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="ret-navy" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#2B3A67" />
+          <stop offset="100%" stopColor="#1B2647" />
+        </linearGradient>
+        <filter id="ret-shadow" x="-10%" y="-10%" width="125%" height="130%">
+          <feDropShadow dx="0" dy="6" stdDeviation="6" floodColor="#1F1B16" floodOpacity="0.09" />
+        </filter>
+      </defs>
+      <rect width="360" height="240" fill="#FAF6EF" />
+      {/* Subtle connector lines matching domain-hr */}
+      <path d="M180 156v24M180 168H92v18M180 168h88v18" stroke="#9AA3B8" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+      <path d="M254 58h34v22" stroke="#C9A227" strokeWidth="1.6" fill="none" strokeDasharray="3 3" />
 
-function CampusIllustration() {
-  return (
-    <svg viewBox="0 0 320 220" className="lp-domain-svg" aria-hidden="true">
-      <rect width="320" height="220" rx="12" fill="#FAF6EF" />
-      <circle cx="58" cy="48" r="22" fill="#3E7A4C" fillOpacity="0.14" />
-      <circle cx="268" cy="166" r="24" fill="#C9A227" fillOpacity="0.16" />
-      {/* University hall */}
-      <polygon points="160,30 74,72 246,72" fill="#2B3A67" />
-      <rect x="82" y="72" width="156" height="10" rx="3" fill="#C9A227" />
-      <rect x="92" y="82" width="18" height="68" fill="#FFFFFF" stroke="#2B3A67" strokeWidth="2" />
-      <rect x="130" y="82" width="18" height="68" fill="#FFFFFF" stroke="#2B3A67" strokeWidth="2" />
-      <rect x="172" y="82" width="18" height="68" fill="#FFFFFF" stroke="#2B3A67" strokeWidth="2" />
-      <rect x="210" y="82" width="18" height="68" fill="#FFFFFF" stroke="#2B3A67" strokeWidth="2" />
-      <rect x="74" y="150" width="172" height="12" rx="4" fill="#2B3A67" />
-      {/* Graduation cap badge */}
-      <circle cx="256" cy="56" r="24" fill="#FFFFFF" stroke="#C9A227" strokeWidth="2" />
-      <polygon points="256,43 238,52 256,61 274,52" fill="#2B3A67" />
-      <rect x="247" y="57" width="18" height="8" rx="2" fill="#C9A227" />
-      {/* Timetable card */}
-      <rect x="34" y="128" width="84" height="58" rx="10" fill="#FFFFFF" stroke="#D9D0C1" strokeWidth="2" />
-      <rect x="46" y="140" width="26" height="10" rx="4" fill="#3E7A4C" />
-      <rect x="78" y="140" width="28" height="10" rx="4" fill="#C9A227" />
-      <rect x="46" y="156" width="60" height="7" rx="3.5" fill="#CBD2E1" />
-      <rect x="46" y="169" width="44" height="7" rx="3.5" fill="#CBD2E1" />
+      {/* Main storefront & order card */}
+      <g filter="url(#ret-shadow)">
+        <rect x="92" y="28" width="176" height="128" rx="14" fill="#FFFFFF" stroke="#D5DCE8" strokeWidth="1.5" />
+        <path d="M92 42a14 14 0 0 1 14-14h148a14 14 0 0 1 14 14v28H92V42z" fill="url(#ret-navy)" />
+        {/* Awning scallops */}
+        <circle cx="114" cy="70" r="10" fill="#C9A227" />
+        <circle cx="136" cy="70" r="10" fill="#FAF6EF" />
+        <circle cx="158" cy="70" r="10" fill="#C9A227" />
+        <circle cx="180" cy="70" r="10" fill="#FAF6EF" />
+        <circle cx="202" cy="70" r="10" fill="#C9A227" />
+        <circle cx="224" cy="70" r="10" fill="#FAF6EF" />
+        <circle cx="246" cy="70" r="10" fill="#C9A227" />
+        {/* Header pills */}
+        <rect x="114" y="42" width="64" height="8" rx="4" fill="#F3D77A" />
+        <rect x="186" y="42" width="58" height="8" rx="4" fill="#FFFFFF" fillOpacity="0.35" />
+        {/* Order table lines */}
+        <rect x="110" y="94" width="84" height="9" rx="4.5" fill="#2B3A67" fillOpacity="0.85" />
+        <rect x="206" y="94" width="44" height="9" rx="4.5" fill="#C9A227" />
+        <rect x="110" y="113" width="104" height="7" rx="3.5" fill="#CBD2E1" />
+        <rect x="110" y="128" width="78" height="7" rx="3.5" fill="#CBD2E1" />
+        <rect x="220" y="113" width="30" height="22" rx="6" fill="#3E7A4C" fillOpacity="0.16" />
+        <circle cx="235" cy="124" r="5" fill="#3E7A4C" />
+      </g>
+
+      {/* Bottom left: Order parcel card */}
+      <g filter="url(#ret-shadow)">
+        <rect x="34" y="142" width="84" height="72" rx="12" fill="#FFFFFF" stroke="#D5DCE8" strokeWidth="1.5" />
+        <rect x="54" y="156" width="44" height="32" rx="6" fill="#C9A227" />
+        <path d="M54 168h44M76 156v32" stroke="#FAF6EF" strokeWidth="2.5" />
+        <rect x="48" y="198" width="56" height="6" rx="3" fill="#CBD2E1" />
+      </g>
+
+      {/* Bottom right: Revenue analytics card */}
+      <g filter="url(#ret-shadow)">
+        <rect x="236" y="142" width="90" height="72" rx="12" fill="#FFFFFF" stroke="#D5DCE8" strokeWidth="1.5" />
+        <rect x="252" y="176" width="12" height="22" rx="3" fill="#2B3A67" />
+        <rect x="270" y="164" width="12" height="34" rx="3" fill="#D65A4A" />
+        <rect x="288" y="156" width="12" height="42" rx="3" fill="#C9A227" />
+      </g>
+
+      {/* Top right golden badge */}
+      <g filter="url(#ret-shadow)">
+        <circle cx="304" cy="60" r="20" fill="#FFFFFF" stroke="#C9A227" strokeWidth="2" />
+        <path d="M296 56h12l4 4-6 6-10-10z" fill="#C9A227" />
+        <circle cx="299" cy="59" r="1.8" fill="#FFFFFF" />
+      </g>
     </svg>
   );
 }
@@ -106,6 +109,7 @@ const DOMAINS: DomainMeta[] = [
 export function DomainShowcase() {
   const [activeDomain, setActiveDomain] = useState<Domain>('company_hr');
   const [activeTableIdx, setActiveTableIdx] = useState(0);
+  const [copied, setCopied] = useState(false);
 
   const tablesByDomain = useMemo(() => {
     return {
@@ -158,7 +162,7 @@ export function DomainShowcase() {
                 ) : d.id === 'retail' ? (
                   <RetailIllustration />
                 ) : (
-                  <CampusIllustration />
+                  <img src={domainCampusImg} alt="" loading="lazy" />
                 )}
               </div>
               <div className="lp-domain-body">
@@ -213,10 +217,23 @@ export function DomainShowcase() {
         </div>
 
         <div className="lp-inspector-right">
-          <div className="lp-inspector-code-label">Sample {selectedMeta.name} query</div>
+          <div className="lp-inspector-code-head">
+            <span className="lp-inspector-code-label">Sample {selectedMeta.name} query</span>
+            <button
+              type="button"
+              className="lp-copy-btn"
+              onClick={() => {
+                navigator.clipboard?.writeText(selectedMeta.sampleSql).catch(() => {});
+                setCopied(true);
+                setTimeout(() => setCopied(false), 1600);
+              }}
+            >
+              {copied ? <><Check size={13} /> Copied</> : <><Copy size={13} /> Copy</>}
+            </button>
+          </div>
           <pre className="lp-inspector-code"><code>{selectedMeta.sampleSql}</code></pre>
           <div className="lp-inspector-actions">
-            <Link to={`/questions?domain=${selectedMeta.id}`} className="lp-btn lp-btn-primary">
+            <Link to={`/questions?domain=${selectedMeta.id}`} className="lp-btn lp-btn-gold">
               Browse {selectedMeta.name} questions <ArrowRight size={16} />
             </Link>
           </div>

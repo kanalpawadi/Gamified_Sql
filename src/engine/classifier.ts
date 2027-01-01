@@ -186,21 +186,21 @@ export function analyzePostMortem(
   const solutionUsesJoin = /\bJOIN\b/i.test(solutionSQL);
   if (hasSelectSubquery && solutionUsesJoin) {
     return {
-      suggestion: '💡 Idiomatic tip: Your correlated subquery in SELECT works, but a JOIN is typically more readable and performant here.'
+      suggestion: 'Idiomatic tip: Your correlated subquery in SELECT works, but a JOIN is typically more readable and performant here.'
     };
   }
   
   // Using SELECT * when specific columns could be selected
   if (lSql.includes('SELECT *') && !sSql.includes('SELECT *')) {
     return {
-      suggestion: '💡 Idiomatic tip: Selecting specific columns (instead of *) makes queries more explicit and resistant to schema changes.'
+      suggestion: 'Idiomatic tip: Selecting specific columns (instead of *) makes queries more explicit and resistant to schema changes.'
     };
   }
   
   // Nested subquery where CTE would be cleaner
   if ((learnerSQL.match(/SELECT/gi) || []).length >= 3 && !/\bWITH\b/i.test(learnerSQL) && /\bWITH\b/i.test(solutionSQL)) {
     return {
-      suggestion: '💡 Idiomatic tip: A CTE (WITH clause) could make this deeply nested query much easier to read.'
+      suggestion: 'Idiomatic tip: A CTE (WITH clause) could make this deeply nested query much easier to read.'
     };
   }
   
@@ -208,7 +208,7 @@ export function analyzePostMortem(
   const orCount = (learnerSQL.match(/\bOR\b/gi) || []).length;
   if (orCount >= 2 && /\bIN\b/i.test(solutionSQL)) {
     return {
-      suggestion: '💡 Idiomatic tip: Multiple OR conditions on the same column can be simplified with IN (\'val1\', \'val2\', ...).'
+      suggestion: 'Idiomatic tip: Multiple OR conditions on the same column can be simplified with IN (\'val1\', \'val2\', ...).'
     };
   }
   

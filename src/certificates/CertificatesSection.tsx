@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabaseClient';
 import type { CertificateRow } from '../lib/types';
 import { MILESTONE_CERTS } from '../progress/progressApi';
+import { Icon } from '../components/Icon';
 
 export function CertificatesSection({
   fullName,
@@ -30,7 +31,7 @@ export function CertificatesSection({
   return (
     <div className="certs-wrap">
       <div className="labs-head">
-        <h2>📜 Certificates</h2>
+        <h2><Icon name="scroll" /> Certificates</h2>
         <p className="text-muted">Earn certificates by hitting solving milestones and completing labs. Download a PDF for each.</p>
       </div>
 
@@ -41,7 +42,7 @@ export function CertificatesSection({
           {certs.map((c) => (
             <div key={c.id} className="ledger-card card ledger-gold cert-card">
               <div className="card-body">
-                <div className="cert-seal" aria-hidden>🏆</div>
+                <div className="cert-seal" aria-hidden><Icon name="trophy" /></div>
                 <h3 className="cert-title">{c.title}</h3>
                 <p className="cert-meta">Issued {new Date(c.issued_at).toLocaleDateString()}</p>
                 <button
@@ -58,7 +59,7 @@ export function CertificatesSection({
                     });
                   }}
                 >
-                  ⬇ Download PDF
+                  <Icon name="download" /> Download PDF
                 </button>
               </div>
             </div>
@@ -81,7 +82,7 @@ export function CertificatesSection({
                 <div className="flex items-center justify-between" style={{ marginBottom: 8 }}>
                   <strong>{m.title}</strong>
                   <span className={earned ? 'diff-matched' : 'text-muted'} style={{ fontSize: '0.82rem' }}>
-                    {earned ? '✓ Earned' : `${have}/${m.threshold}`}
+                    {earned ? <><Icon name="check" /> Earned</> : `${have}/${m.threshold}`}
                   </span>
                 </div>
                 <div className="skill-bar-track">

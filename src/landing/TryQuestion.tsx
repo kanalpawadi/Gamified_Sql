@@ -85,6 +85,12 @@ export function TryQuestion({ question, starter = '', heading: Heading = 'h2' }:
 
       {tab === 'query' ? (
         <div className="lp-try-editor">
+          <div className="lp-try-terminal-chrome" aria-hidden="true">
+            <span className="lp-dot red" />
+            <span className="lp-dot yellow" />
+            <span className="lp-dot green" />
+            <span className="lp-terminal-file">query_{question.id}.sql</span>
+          </div>
           <div className="lp-try-editor-bar">
             <label htmlFor={`lp-sql-${question.id}`}>SQL Query (Ctrl+Enter to run)</label>
             <div className="lp-try-snippets" aria-label="Quick SQL keywords">

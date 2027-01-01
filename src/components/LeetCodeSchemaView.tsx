@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { parseSchemaSync, parseDatabaseSchema, ParsedTable } from '../lib/schemaParser';
+import { Icon } from './Icon';
 
 interface LeetCodeSchemaViewProps {
   schemaSQL: string;
@@ -35,7 +36,7 @@ export function LeetCodeSchemaView({ schemaSQL, seedSQL }: LeetCodeSchemaViewPro
   if (tables.length === 0) {
     return (
       <div className="leetcode-empty-schema">
-        <span>⚠️ No table definitions found in schema.</span>
+        <span><Icon name="warning" /> No table definitions found in schema.</span>
       </div>
     );
   }
@@ -55,7 +56,7 @@ export function LeetCodeSchemaView({ schemaSQL, seedSQL }: LeetCodeSchemaViewPro
               className={`leetcode-tab-btn ${idx === selectedTableIndex ? 'active' : ''}`}
               onClick={() => setSelectedTableIndex(idx)}
             >
-              <span className="leetcode-tab-icon">🗄️</span>
+              <span className="leetcode-tab-icon"><Icon name="database" /></span>
               <span className="leetcode-tab-name">{t.tableName}</span>
             </button>
           ))}
@@ -67,14 +68,14 @@ export function LeetCodeSchemaView({ schemaSQL, seedSQL }: LeetCodeSchemaViewPro
             onClick={() => setViewMode('table')}
             title="Structured Table View (LeetCode Feel)"
           >
-            📋 Grid
+            <Icon name="table" /> Grid
           </button>
           <button
             className={`leetcode-toggle-btn ${viewMode === 'raw' ? 'active' : ''}`}
             onClick={() => setViewMode('raw')}
             title="Raw SQL Statement"
           >
-            💻 SQL
+            <Icon name="code" /> SQL
           </button>
         </div>
       </div>
@@ -110,7 +111,7 @@ export function LeetCodeSchemaView({ schemaSQL, seedSQL }: LeetCodeSchemaViewPro
                   {activeTable.columns.map((col) => (
                     <tr key={col.name}>
                       <td className="col-name font-mono">
-                        {col.isPk && <span className="pk-icon" title="Primary Key">🔑</span>}
+                        {col.isPk && <span className="pk-icon" title="Primary Key"><Icon name="key" /></span>}
                         {col.name}
                       </td>
                       <td className="col-type">
@@ -149,7 +150,7 @@ export function LeetCodeSchemaView({ schemaSQL, seedSQL }: LeetCodeSchemaViewPro
             <div className="leetcode-section-card mt-14">
               <div className="leetcode-section-header">
                 <div className="leetcode-table-title">
-                  <span>📊 Input Sample Data</span>
+                  <span><Icon name="chart" /> Input Sample Data</span>
                   <span className="col-count-chip">{activeTable.sampleData.rows.length} preview rows</span>
                 </div>
               </div>

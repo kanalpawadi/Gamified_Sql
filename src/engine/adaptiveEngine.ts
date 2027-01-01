@@ -1,3 +1,4 @@
+import type { IconName } from '../components/Icon';
 import { allQuestions } from '../data/index';
 import type { Question } from '../data/index';
 
@@ -186,21 +187,21 @@ export interface Badge {
   id: BadgeId;
   name: string;
   description: string;
-  emoji: string;
+  icon: IconName;
   unlockedAt?: number;
 }
 
 export const BADGE_DEFINITIONS: Badge[] = [
-  { id: 'first_query', name: 'First Query', description: 'Execute your very first SQL query', emoji: '🎯' },
-  { id: 'join_master', name: 'JOIN Master', description: 'Complete 10 JOIN-tagged questions', emoji: '🔗' },
-  { id: 'window_wizard', name: 'Window Function Wizard', description: 'Complete 5 window function questions', emoji: '🧙' },
-  { id: 'club_150', name: '150 Club', description: 'Complete 150 questions total', emoji: '🏆' },
-  { id: 'no_hint_run', name: 'No-Hint Run', description: 'Complete 5 questions in a row without using any hints', emoji: '🎯' },
-  { id: 'streak_7', name: 'Week Warrior', description: '7-day daily streak', emoji: '🔥' },
-  { id: 'streak_30', name: 'Monthly Master', description: '30-day daily streak', emoji: '⚡' },
-  { id: 'cte_champion', name: 'CTE Champion', description: 'Complete all CTE-tagged questions', emoji: '🌲' },
-  { id: 'perfect_session', name: 'Perfect Session', description: 'Complete 10 questions in a row correctly on first attempt', emoji: '✨' },
-  { id: 'speed_solver', name: 'Speed Solver', description: 'Solve a question correctly in under 60 seconds', emoji: '⚡' },
+  { id: 'first_query', name: 'First Query', description: 'Execute your very first SQL query', icon: 'target' },
+  { id: 'join_master', name: 'JOIN Master', description: 'Complete 10 JOIN-tagged questions', icon: 'link' },
+  { id: 'window_wizard', name: 'Window Function Wizard', description: 'Complete 5 window function questions', icon: 'layers' },
+  { id: 'club_150', name: '150 Club', description: 'Complete 150 questions total', icon: 'trophy' },
+  { id: 'no_hint_run', name: 'No-Hint Run', description: 'Complete 5 questions in a row without using any hints', icon: 'target' },
+  { id: 'streak_7', name: 'Week Warrior', description: '7-day daily streak', icon: 'flame' },
+  { id: 'streak_30', name: 'Monthly Master', description: '30-day daily streak', icon: 'zap' },
+  { id: 'cte_champion', name: 'CTE Champion', description: 'Complete all CTE-tagged questions', icon: 'tree' },
+  { id: 'perfect_session', name: 'Perfect Session', description: 'Complete 10 questions in a row correctly on first attempt', icon: 'gem' },
+  { id: 'speed_solver', name: 'Speed Solver', description: 'Solve a question correctly in under 60 seconds', icon: 'zap' },
 ];
 
 export function loadBadges(): Record<string, number | null> {

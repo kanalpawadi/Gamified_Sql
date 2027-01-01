@@ -3,6 +3,7 @@ import { basicSetup, EditorView } from 'codemirror';
 import { keymap } from '@codemirror/view';
 import { EditorState, Prec } from '@codemirror/state';
 import { sql, MySQL } from '@codemirror/lang-sql';
+import { Icon } from './Icon';
 
 export function SqlEditor({
   value,
@@ -159,7 +160,7 @@ export function SqlEditor({
           }}
           role="alert"
         >
-          🚫 Copy/Paste is disabled during lab experiments!
+          <Icon name="ban" /> Copy/Paste is disabled during lab experiments!
         </div>
       )}
       <div

@@ -16,6 +16,7 @@ import {
 } from './labsApi';
 import { useAuth } from '../auth/AuthContext';
 import { InternalTestsSection } from '../tests/InternalTestsSection';
+import { Icon } from '../components/Icon';
 
 const STARTER = '-- Write your SQL query here\n-- Ctrl/Cmd + Enter to execute\n\n';
 
@@ -82,8 +83,8 @@ export function LabsSection({
       <LabsViewTabs view={view} onChange={setView} />
       <div className="labs-head">
         <div className="flex items-center justify-between" style={{ gap: 12, flexWrap: 'wrap' }}>
-          <h2>🧪 Lab Experiments</h2>
-          <button className="btn btn-ghost btn-sm" onClick={() => { setLabs(null); refreshLabs(); }}>↻ Refresh</button>
+          <h2><Icon name="lab" /> Lab Experiments</h2>
+          <button className="btn btn-ghost btn-sm" onClick={() => { setLabs(null); refreshLabs(); }}><Icon name="refresh" /> Refresh</button>
         </div>
         <p className="text-muted">
           {section ? `Assigned to section ${section}` : 'Assigned labs'} — solve every challenge to earn the lab badge & certificate.
@@ -114,7 +115,7 @@ export function LabsSection({
                   <span className={`pill pill-${lab.domain === 'company_hr' ? 'basic' : lab.domain === 'retail' ? 'intermediate' : 'advanced'}`}>
                     {lab.domain.replace('_', ' ')}
                   </span>
-                  {complete && <span className="lab-complete-tag">✓ Completed</span>}
+                  {complete && <span className="lab-complete-tag"><Icon name="check" /> Completed</span>}
                 </div>
                 <h3 className="lab-card-title">{lab.title}</h3>
                 <p className="lab-card-desc">{lab.description}</p>
@@ -123,7 +124,7 @@ export function LabsSection({
                   <div className="lab-progress-track">
                     <div className="lab-progress-fill" style={{ width: total ? `${(done / total) * 100}%` : '0%' }} />
                   </div>
-                  <span className="badge-chip" title="Badge on completion">🏅 {lab.badge_name}</span>
+                  <span className="badge-chip" title="Badge on completion"><Icon name="medal" /> {lab.badge_name}</span>
                 </div>
               </div>
             </button>
@@ -140,13 +141,13 @@ function LabsViewTabs({ view, onChange }: { view: LabsView; onChange: (v: LabsVi
   return (
     <div className="itest-tabs" role="tablist">
       <button role="tab" aria-selected={view === 'labs'} className={`btn btn-sm ${view === 'labs' ? 'btn-primary' : 'btn-ghost'}`} onClick={() => onChange('labs')}>
-        🧪 Lab Experiments
+        <Icon name="lab" /> Lab Experiments
       </button>
       <button role="tab" aria-selected={view === 'tests'} className={`btn btn-sm ${view === 'tests' ? 'btn-primary' : 'btn-ghost'}`} onClick={() => onChange('tests')}>
-        📝 Internal Tests
+        <Icon name="test" /> Internal Tests
       </button>
       <button role="tab" aria-selected={view === 'external'} className={`btn btn-sm ${view === 'external' ? 'btn-primary' : 'btn-ghost'}`} onClick={() => onChange('external')}>
-        🎫 External Tests
+        <Icon name="ticket" /> External Tests
       </button>
     </div>
   );
@@ -264,12 +265,12 @@ function LabSolver({
       <div className="lab-solver-bar">
         <button className="btn btn-ghost btn-sm" onClick={onBack}>← All labs</button>
         <strong className="lab-solver-title">{lab.title}</strong>
-        <span className="badge-chip">🏅 {lab.badge_name}</span>
+        <span className="badge-chip"><Icon name="medal" /> {lab.badge_name}</span>
       </div>
 
       {justCompleted && (
         <div className="verdict-banner verdict-pass" role="status">
-          <span className="verdict-icon" aria-hidden>🎉</span>
+          <span className="verdict-icon" aria-hidden><Icon name="party" /></span>
           <div className="verdict-body">
             <div className="verdict-title">Lab complete!</div>
             <div className="verdict-detail">Badge “{lab.badge_name}” awarded and your completion certificate is ready in the Certificates tab.</div>
@@ -281,7 +282,7 @@ function LabSolver({
         <div className="flex items-center justify-between" style={{ gap: 12, flexWrap: 'wrap', margin: '8px 0' }}>
           <span className="text-muted text-sm">All challenges solved — download a copy of your questions and answers.</span>
           <button className="btn btn-ghost btn-sm" onClick={downloadReport} disabled={downloading}>
-            {downloading ? 'Preparing…' : '📄 Download lab report (PDF)'}
+            {downloading ? 'Preparing…' : <><Icon name="file" /> Download lab report (PDF)</>}
           </button>
         </div>
       )}
@@ -294,7 +295,7 @@ function LabSolver({
             onClick={() => setQIndex(i)}
             aria-label={`Question ${i + 1}${passed.has(lq.id) ? ' (solved)' : ''}`}
           >
-            {passed.has(lq.id) ? '✓' : i + 1}
+            {passed.has(lq.id) ? <Icon name="check" /> : i + 1}
           </button>
         ))}
       </div>
@@ -303,7 +304,7 @@ function LabSolver({
         <div className="lab-solver-grid">
           <div className="lab-solver-left">
             <CopyGuard className="ledger-card card">
-              <div className="card-header"><span aria-hidden>📋</span> Challenge {qIndex + 1} of {lab.questions.length}</div>
+              <div className="card-header"><span aria-hidden><Icon name="clipboard" /></span> Challenge {qIndex + 1} of {lab.questions.length}</div>
               <div className="card-body">
                 <p className="problem-statement">{q.prompt}</p>
                 {q.hint && (
@@ -311,7 +312,7 @@ function LabSolver({
                     {showHint ? (
                       <div className="hint-revealed">{q.hint}</div>
                     ) : (
-                      <button className="btn btn-ghost btn-sm" onClick={() => setShowHint(true)}>💡 Show hint</button>
+                      <button className="btn btn-ghost btn-sm" onClick={() => setShowHint(true)}><Icon name="hint" /> Show hint</button>
                     )}
                   </div>
                 )}
@@ -320,7 +321,7 @@ function LabSolver({
 
             {/* Database Schema & Sample Data — LeetCode Table View on Left Side */}
             <CopyGuard className="ledger-card card">
-              <div className="card-header"><span aria-hidden>🗄️</span> Schema — {lab.schema_sql ? 'Custom Schema' : lab.domain.replace('_', ' ')}</div>
+              <div className="card-header"><span aria-hidden><Icon name="database" /></span> Schema — {lab.schema_sql ? 'Custom Schema' : lab.domain.replace('_', ' ')}</div>
               <div className="card-body" style={{ padding: '12px' }}>
                 <LeetCodeSchemaView schemaSQL={schema.schemaSQL} seedSQL={schema.seedSQL} />
               </div>
@@ -329,19 +330,19 @@ function LabSolver({
 
           <div className="lab-solver-right">
             <div className="ledger-card card" style={{ minHeight: 220 }}>
-              <div className="card-header"><span aria-hidden>✏️</span> Your Query
+              <div className="card-header"><span aria-hidden><Icon name="edit" /></span> Your Query
                 <span className="shortcut-hint">Ctrl/⌘ + Enter to run</span>
               </div>
               <SqlEditor value={sql} onChange={setSql} onExecute={execute} disableCopyPaste={true} />
             </div>
 
             <button className="btn-execute" onClick={execute} disabled={isRunning || !sql.trim()}>
-              {isRunning ? 'Running…' : '▶ Run & Check'}
+              {isRunning ? 'Running…' : <><Icon name="play" />{' Run & Check'}</>}
             </button>
 
             {grading && grading.passed && (
               <div className="verdict-banner verdict-pass" role="status">
-                <span className="verdict-icon" aria-hidden>✅</span>
+                <span className="verdict-icon" aria-hidden><Icon name="correct" /></span>
                 <div className="verdict-body">
                   <div className="verdict-title">Correct!</div>
                   <div className="verdict-detail">
@@ -352,7 +353,7 @@ function LabSolver({
             )}
             {grading && !grading.passed && (
               <div className="verdict-banner verdict-fail" role="alert">
-                <span className="verdict-icon" aria-hidden>{grading.errorMessage ? '⚠️' : '❌'}</span>
+                <span className="verdict-icon" aria-hidden>{grading.errorMessage ? <Icon name="warning" /> : <Icon name="wrong" />}</span>
                 <div className="verdict-body">
                   <div className="verdict-title">{grading.errorMessage ? 'SQL Error' : 'Not quite'}</div>
                   <div className="verdict-detail" style={grading.errorMessage ? { fontFamily: 'var(--font-code)', fontSize: '0.82rem' } : undefined}>
@@ -364,8 +365,8 @@ function LabSolver({
                   </div>
                   {grading.diff && (
                     <div className="diff-info mt-8">
-                      <span className="diff-matched">✓ {grading.diff.matchingRows} matching</span>
-                      {grading.diff.missingRows.length > 0 && <span className="diff-missing">✗ {grading.diff.missingRows.length} missing</span>}
+                      <span className="diff-matched"><Icon name="check" /> {grading.diff.matchingRows} matching</span>
+                      {grading.diff.missingRows.length > 0 && <span className="diff-missing"><Icon name="x" /> {grading.diff.missingRows.length} missing</span>}
                       {grading.diff.extraRows.length > 0 && <span className="diff-extra">+ {grading.diff.extraRows.length} extra</span>}
                     </div>
                   )}

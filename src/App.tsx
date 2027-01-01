@@ -34,6 +34,7 @@ import { ResultsGrid } from './components/ResultsGrid';
 import { SchemaBlock } from './components/SchemaBlock';
 import { LeetCodeSchemaView } from './components/LeetCodeSchemaView';
 import { LeetCodeResultsView } from './components/LeetCodeResultsView';
+import { Icon } from './components/Icon';
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -531,19 +532,19 @@ export function StudentApp() {
               {currentQuestion.category}
             </div>
             <div className="points-badge">
-              ★ {currentQuestion.points} pts
+              <Icon name="star" /> {currentQuestion.points} pts
             </div>
           </>
         ) : (
           <div className="header-question-title">
-            {studentView === 'labs' ? '🧪 Lab Experiments' : '📜 Certificates'}
+            {studentView === 'labs' ? <><Icon name="lab" /> Lab Experiments</> : <><Icon name="scroll" /> Certificates</>}
             {profile?.full_name ? ` · ${profile.full_name}` : ''}
           </div>
         )}
 
         <div className="header-right">
           <div className="streak-display" aria-label={`${dailyStreak} day streak`}>
-            <span className="streak-fire" aria-hidden>🔥</span>
+            <span className="streak-fire" aria-hidden><Icon name="flame" /></span>
             <span>{dailyStreak}</span>
           </div>
           <div className={`xp-display ${xpPulse ? 'xp-pulse' : ''}`} aria-label={`${xp} XP, Level ${level}`}>
@@ -552,21 +553,21 @@ export function StudentApp() {
           </div>
 
           <div className="view-nav" role="tablist" aria-label="Sections">
-            <button className={`btn btn-sm ${studentView === 'quest' ? 'btn-gold' : 'btn-ghost-inv'}`} onClick={() => setStudentView('quest')} aria-pressed={studentView === 'quest'}>⚔️ Quest</button>
-            <button className={`btn btn-sm ${studentView === 'labs' ? 'btn-gold' : 'btn-ghost-inv'}`} onClick={() => setStudentView('labs')} aria-pressed={studentView === 'labs'}>🧪 Labs</button>
-            <button className={`btn btn-sm ${studentView === 'certs' ? 'btn-gold' : 'btn-ghost-inv'}`} onClick={() => setStudentView('certs')} aria-pressed={studentView === 'certs'}>📜 Certs</button>
+            <button className={`btn btn-sm ${studentView === 'quest' ? 'btn-gold' : 'btn-ghost-inv'}`} onClick={() => setStudentView('quest')} aria-pressed={studentView === 'quest'}><Icon name="quest" /> Quest</button>
+            <button className={`btn btn-sm ${studentView === 'labs' ? 'btn-gold' : 'btn-ghost-inv'}`} onClick={() => setStudentView('labs')} aria-pressed={studentView === 'labs'}><Icon name="lab" /> Labs</button>
+            <button className={`btn btn-sm ${studentView === 'certs' ? 'btn-gold' : 'btn-ghost-inv'}`} onClick={() => setStudentView('certs')} aria-pressed={studentView === 'certs'}><Icon name="scroll" /> Certs</button>
           </div>
 
           {studentView === 'quest' && (
             <>
               <button className="btn btn-ghost-inv btn-sm" onClick={() => setShowModal('badges')}>
-                🏆 {unlockedCount}
+                <Icon name="trophy" /> {unlockedCount}
               </button>
               <button className="btn btn-ghost-inv btn-sm" onClick={openRecap}>
-                📊 Recap
+                <Icon name="chart" /> Recap
               </button>
               <button className="btn btn-ghost-inv btn-sm" onClick={() => setShowModal('browser')}>
-                📚 Questions
+                <Icon name="library" /> Questions
               </button>
               <button
                 className="btn btn-gold btn-sm"
@@ -579,7 +580,7 @@ export function StudentApp() {
           )}
           <NotificationBell userId={uid} />
           <button className="btn btn-ghost-inv btn-sm" onClick={signOut} aria-label="Sign out" title={profile?.prn ? `Signed in as ${profile.prn}` : 'Sign out'}>
-            ⎋ Sign out
+            <Icon name="sign-out" /> Sign out
           </button>
         </div>
       </header>
@@ -618,12 +619,12 @@ export function StudentApp() {
             {/* Problem statement — copy-protected (prompt + expected output) */}
             <CopyGuard className="ledger-card card">
               <div className="card-header">
-                <span aria-hidden>📋</span> Problem Statement
+                <span aria-hidden><Icon name="clipboard" /></span> Problem Statement
               </div>
               <div className="card-body">
                 <p className="problem-statement">{currentQuestion.prompt}</p>
                 <div className="expected-output-box mt-12">
-                  <span className="icon" aria-hidden>🎯</span>
+                  <span className="icon" aria-hidden><Icon name="target" /></span>
                   <div>
                     <strong>Expected Output:</strong> {currentQuestion.expectedOutputDescription}
                   </div>
@@ -641,9 +642,9 @@ export function StudentApp() {
                   aria-controls="schema-body"
                 >
                   <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <span aria-hidden>🗄️</span> Database Schema &amp; Sample Data
+                    <span aria-hidden><Icon name="database" /></span> Database Schema &amp; Sample Data
                   </span>
-                  <span className={`collapsible-chevron ${schemaCollapsed ? '' : 'open'}`} aria-hidden>▼</span>
+                  <span className={`collapsible-chevron ${schemaCollapsed ? '' : 'open'}`} aria-hidden><Icon name="chevron" /></span>
                 </button>
               </div>
               {!schemaCollapsed && (
@@ -666,9 +667,9 @@ export function StudentApp() {
                     aria-expanded={!hintsCollapsed}
                   >
                     <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <span aria-hidden>💡</span> Hints
+                      <span aria-hidden><Icon name="hint" /></span> Hints
                     </span>
-                    <span className={`collapsible-chevron ${hintsCollapsed ? '' : 'open'}`} aria-hidden>▼</span>
+                    <span className={`collapsible-chevron ${hintsCollapsed ? '' : 'open'}`} aria-hidden><Icon name="chevron" /></span>
                   </button>
                 </div>
                 {!hintsCollapsed && (
@@ -693,9 +694,9 @@ export function StudentApp() {
                   aria-expanded={!skillCollapsed}
                 >
                   <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <span aria-hidden>📈</span> Skill Snapshot
+                    <span aria-hidden><Icon name="trend" /></span> Skill Snapshot
                   </span>
-                  <span className={`collapsible-chevron ${skillCollapsed ? '' : 'open'}`} aria-hidden>▼</span>
+                  <span className={`collapsible-chevron ${skillCollapsed ? '' : 'open'}`} aria-hidden><Icon name="chevron" /></span>
                 </button>
               </div>
               {!skillCollapsed && (
@@ -722,7 +723,7 @@ export function StudentApp() {
           {/* CodeMirror editor */}
           <div className="ledger-card card" style={{ flex: 1, minHeight: '220px' }}>
             <div className="card-header">
-              <span aria-hidden>✏️</span> SQL Editor
+              <span aria-hidden><Icon name="edit" /></span> SQL Editor
               <span className="shortcut-hint" aria-label="Shortcut: Ctrl or Cmd + Enter to run">
                 Ctrl/⌘ + Enter to run
               </span>
@@ -748,7 +749,7 @@ export function StudentApp() {
                 Running…
               </>
             ) : (
-              <>▶ Execute Query &amp; See Results</>
+              <><Icon name="play" /> Execute Query &amp; See Results</>
             )}
           </button>
 
@@ -765,7 +766,7 @@ export function StudentApp() {
           {/* Post-mortem tip */}
           {gradingResult?.passed && postMortemTip && (
             <div className="post-mortem-tip">
-              <span aria-hidden>💡</span>
+              <span aria-hidden><Icon name="hint" /></span>
               <span>{postMortemTip}</span>
             </div>
           )}
@@ -773,7 +774,7 @@ export function StudentApp() {
           {/* Stuck indicator */}
           {isStuck && !gradingResult?.passed && (
             <div className="verdict-banner verdict-error" role="alert">
-              <span className="verdict-icon" aria-hidden>🧭</span>
+              <span className="verdict-icon" aria-hidden><Icon name="compass" /></span>
               <div className="verdict-body">
                 <div className="verdict-title">Looks like you're stuck!</div>
                 <div className="verdict-detail">
@@ -797,7 +798,7 @@ export function StudentApp() {
           {queryLog.length > 0 && (
             <div className="ledger-card card" style={{ marginTop: '12px' }}>
               <div className="card-header">
-                <span aria-hidden>📜</span> Query Log
+                <span aria-hidden><Icon name="scroll" /></span> Query Log
                 <span className="text-muted text-sm" style={{ marginLeft: '4px' }}>
                   this session
                 </span>
@@ -853,7 +854,7 @@ export function StudentApp() {
         const badge = BADGE_DEFINITIONS.find(b => b.id === newBadgeNotification);
         return badge ? (
           <div className="badge-toast" role="alert" aria-live="polite">
-            <span className="badge-toast-emoji" aria-hidden>{badge.emoji}</span>
+            <span className="badge-toast-emoji" aria-hidden><Icon name={badge.icon} /></span>
             <div>
               <div style={{ fontWeight: 700, fontSize: '0.85rem' }}>Badge Unlocked!</div>
               <div style={{ fontSize: '0.8rem', opacity: 0.85 }}>{badge.name}</div>
@@ -865,7 +866,7 @@ export function StudentApp() {
       {/* Certificate toast notification */}
       {certToast && (
         <div className="badge-toast" role="alert" aria-live="polite" style={{ background: 'var(--gold)' }}>
-          <span className="badge-toast-emoji" aria-hidden>📜</span>
+          <span className="badge-toast-emoji" aria-hidden><Icon name="scroll" /></span>
           <div>
             <div style={{ fontWeight: 700, fontSize: '0.85rem' }}>Certificate Earned!</div>
             <div style={{ fontSize: '0.8rem', opacity: 0.9 }}>{certToast}</div>
@@ -893,19 +894,19 @@ function EditorToolbar({
     <div className="editor-toolbar">
       <div className="toolbar-group">
         <button className="btn btn-ghost btn-sm" onClick={onSave} id="save-draft-btn" aria-label="Save draft to local storage">
-          💾 Save
+          <Icon name="save" /> Save
         </button>
         <button className="btn btn-ghost btn-sm" onClick={onLoad} id="load-draft-btn" aria-label="Load saved draft">
-          📂 Load
+          <Icon name="folder" /> Load
         </button>
       </div>
       <div className="toolbar-sep" aria-hidden />
       <div className="toolbar-group">
         <button className="btn btn-ghost btn-sm" onClick={onFormat} id="format-query-btn" aria-label="Format SQL query">
-          ✨ Format
+          <Icon name="align" /> Format
         </button>
         <button className="btn btn-ghost btn-sm" onClick={onReset} id="reset-query-btn" aria-label="Reset query to blank">
-          ↩ Reset
+          <Icon name="undo" /> Reset
         </button>
       </div>
     </div>
@@ -928,7 +929,7 @@ function VerdictBanner({
   if (gradingResult.passed) {
     return (
       <div className="verdict-banner verdict-pass" role="status" aria-live="polite">
-        <span className="verdict-icon" aria-hidden>✅</span>
+        <span className="verdict-icon" aria-hidden><Icon name="correct" /></span>
         <div className="verdict-body">
           <div className="verdict-title">Correct! Well done.</div>
           <div className="verdict-detail">
@@ -943,7 +944,7 @@ function VerdictBanner({
   if (gradingResult.errorMessage) {
     return (
       <div className="verdict-banner verdict-error" role="alert" aria-live="polite">
-        <span className="verdict-icon" aria-hidden>⚠️</span>
+        <span className="verdict-icon" aria-hidden><Icon name="warning" /></span>
         <div className="verdict-body">
           <div className="verdict-title">SQL Error</div>
           <div className="verdict-detail" style={{ fontFamily: 'var(--font-code)', fontSize: '0.82rem' }}>
@@ -959,7 +960,7 @@ function VerdictBanner({
 
   return (
     <div className="verdict-banner verdict-fail" role="alert" aria-live="polite">
-      <span className="verdict-icon" aria-hidden>❌</span>
+      <span className="verdict-icon" aria-hidden><Icon name="wrong" /></span>
       <div className="verdict-body">
         <div className="verdict-title">
           {classification ? `Incorrect — ${classification.errorClass.replace(/_/g, ' ')}` : 'Incorrect'}
@@ -969,14 +970,14 @@ function VerdictBanner({
         )}
         {classification?.suggestion && (
           <div className="verdict-detail mt-8" style={{ opacity: 0.75 }}>
-            💡 {classification.suggestion}
+            <Icon name="hint" /> {classification.suggestion}
           </div>
         )}
         {gradingResult.diff && (
           <div className="diff-info mt-8">
-            <span className="diff-matched">✓ {gradingResult.diff.matchingRows} matching</span>
+            <span className="diff-matched"><Icon name="check" /> {gradingResult.diff.matchingRows} matching</span>
             {gradingResult.diff.missingRows.length > 0 && (
-              <span className="diff-missing">✗ {gradingResult.diff.missingRows.length} missing</span>
+              <span className="diff-missing"><Icon name="x" /> {gradingResult.diff.missingRows.length} missing</span>
             )}
             {gradingResult.diff.extraRows.length > 0 && (
               <span className="diff-extra">+ {gradingResult.diff.extraRows.length} extra</span>
@@ -1014,7 +1015,7 @@ function HintsPanel({
               <div style={{ padding: '8px 12px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <span style={{ fontSize: '0.82rem', fontWeight: 600 }}>Hint {i + 1}</span>
                 <span className="hint-xp-cost">
-                  <span aria-hidden>✦</span> {hint.xpCost} XP used
+                  <span aria-hidden><Icon name="zap" /></span> {hint.xpCost} XP used
                 </span>
               </div>
               <div className="hint-revealed">{hint.text}</div>
@@ -1032,14 +1033,14 @@ function HintsPanel({
                   onClick={() => onReveal(i, 'low')}
                   id={`hint-low-confidence-${i}`}
                 >
-                  😕 Not sure — show me more
+                  <Icon name="unsure" /> Not sure — show me more
                 </button>
                 <button
                   className="btn btn-ghost btn-sm"
                   onClick={() => onReveal(i, 'high')}
                   id={`hint-high-confidence-${i}`}
                 >
-                  🤔 I think I know — just check
+                  <Icon name="thumbs-up" /> I think I know — just check
                 </button>
               </div>
             </div>
@@ -1057,10 +1058,10 @@ function HintsPanel({
                 id={`reveal-hint-${i}`}
                 aria-label={`Reveal hint ${i + 1}, costs ${hint.xpCost} XP`}
               >
-                💡 Show Hint {i + 1}
+                <Icon name="hint" /> Show Hint {i + 1}
               </button>
               <span className="hint-xp-cost">
-                <span aria-hidden>✦</span> costs {hint.xpCost} XP
+                <span aria-hidden><Icon name="zap" /></span> costs {hint.xpCost} XP
               </span>
             </div>
           </div>
@@ -1143,7 +1144,7 @@ function QueryLog({ entries, onReload }: { entries: QueryLogEntry[]; onReload: (
         >
           <div className="log-header">
             <span className="log-status">
-              {entry.passed === true ? '✅ PASS' : entry.isError ? '⚠️ ERROR' : '❌ FAIL'}
+              {entry.passed === true ? <><Icon name="correct" /> PASS</> : entry.isError ? <><Icon name="warning" /> ERROR</> : <><Icon name="wrong" /> FAIL</>}
             </span>
             {entry.rowCount !== undefined && (
               <span>{entry.rowCount} row{entry.rowCount !== 1 ? 's' : ''}</span>
@@ -1172,9 +1173,9 @@ function BadgesModal({
     <div className="modal-overlay" role="dialog" aria-modal aria-label="Badges" onClick={e => e.target === e.currentTarget && onClose()}>
       <div className="modal-box">
         <div className="modal-header">
-          <span style={{ fontSize: '1.5rem' }}>🏆</span>
+          <span style={{ fontSize: '1.5rem' }}><Icon name="trophy" /></span>
           <h2>Your Badges</h2>
-          <button className="btn btn-ghost btn-sm modal-close" onClick={onClose} aria-label="Close badges">✕</button>
+          <button className="btn btn-ghost btn-sm modal-close" onClick={onClose} aria-label="Close badges"><Icon name="x" /></button>
         </div>
         <div className="modal-body">
           <div className="badges-grid">
@@ -1182,12 +1183,12 @@ function BadgesModal({
               const isUnlocked = !!badges[badge.id];
               return (
                 <div key={badge.id} className={`badge-item ${isUnlocked ? 'unlocked' : 'locked'}`}>
-                  <span className="badge-emoji" aria-hidden>{badge.emoji}</span>
+                  <span className="badge-emoji" aria-hidden><Icon name={badge.icon} /></span>
                   <span className="badge-name">{badge.name}</span>
                   <span className="badge-desc">{badge.description}</span>
                   {isUnlocked && (
                     <span style={{ fontSize: '0.7rem', color: 'var(--gold)', fontWeight: 700 }}>
-                      ✓ Unlocked
+                      <Icon name="check" /> Unlocked
                     </span>
                   )}
                 </div>
@@ -1222,9 +1223,9 @@ function SessionRecapModal({
     <div className="modal-overlay" role="dialog" aria-modal aria-label="Session Recap" onClick={e => e.target === e.currentTarget && onClose()}>
       <div className="modal-box">
         <div className="modal-header">
-          <span style={{ fontSize: '1.5rem' }}>📊</span>
+          <span style={{ fontSize: '1.5rem' }}><Icon name="chart" /></span>
           <h2>Session Recap</h2>
-          <button className="btn btn-ghost btn-sm modal-close" onClick={onClose} aria-label="Close recap">✕</button>
+          <button className="btn btn-ghost btn-sm modal-close" onClick={onClose} aria-label="Close recap"><Icon name="x" /></button>
         </div>
         <div className="modal-body">
           <div className="recap-section">
@@ -1246,7 +1247,7 @@ function SessionRecapModal({
 
           {data.strongTags.length > 0 && (
             <div className="recap-section">
-              <h3>💪 Strong Tags</h3>
+              <h3><Icon name="strong" /> Strong Tags</h3>
               <div className="tag-chips">
                 {data.strongTags.map(t => (
                   <span key={t} className="tag-chip strong">{t.replace(/_/g, ' ')}</span>
@@ -1257,7 +1258,7 @@ function SessionRecapModal({
 
           {data.weakTagsList.length > 0 && (
             <div className="recap-section">
-              <h3>🎯 Needs Work</h3>
+              <h3><Icon name="target" /> Needs Work</h3>
               <div className="tag-chips">
                 {data.weakTagsList.map(t => (
                   <span key={t} className="tag-chip weak">{t.replace(/_/g, ' ')}</span>
@@ -1268,7 +1269,7 @@ function SessionRecapModal({
 
           {data.reviewQueue.length > 0 && (
             <div className="recap-section">
-              <h3>📚 Review Queue for Next Time</h3>
+              <h3><Icon name="library" /> Review Queue for Next Time</h3>
               <div className="qbrowser-list">
                 {data.reviewQueue.map(q => (
                   <div
@@ -1324,9 +1325,9 @@ function QuestionBrowserModal({
     <div className="modal-overlay" role="dialog" aria-modal aria-label="Question Browser" onClick={e => e.target === e.currentTarget && onClose()}>
       <div className="modal-box" style={{ maxWidth: '720px' }}>
         <div className="modal-header">
-          <span style={{ fontSize: '1.5rem' }}>📚</span>
+          <span style={{ fontSize: '1.5rem' }}><Icon name="library" /></span>
           <h2>Question Browser ({allQuestions.length} total)</h2>
-          <button className="btn btn-ghost btn-sm modal-close" onClick={onClose} aria-label="Close browser">✕</button>
+          <button className="btn btn-ghost btn-sm modal-close" onClick={onClose} aria-label="Close browser"><Icon name="x" /></button>
         </div>
         <div className="modal-body">
           <input
@@ -1374,11 +1375,11 @@ function QuestionBrowserModal({
                   style={{ outline: isCurrent ? '2px solid var(--primary)' : undefined }}
                   aria-current={isCurrent}
                 >
-                  {done && <span aria-hidden title="Completed">✅</span>}
+                  {done && <span aria-hidden title="Completed"><Icon name="correct" /></span>}
                   <span className="qbrowser-item-title">{q.title}</span>
                   <div className="qbrowser-item-meta">
                     <span className={`pill pill-${q.difficulty}`}>{q.difficulty}</span>
-                    <span className="points-badge">★ {q.points}</span>
+                    <span className="points-badge"><Icon name="star" /> {q.points}</span>
                   </div>
                 </div>
               );
@@ -1418,12 +1419,12 @@ function MicroLessonModal({ tag, onClose }: { tag: string; onClose: () => void }
     <div className="modal-overlay" role="dialog" aria-modal aria-label={`Micro-lesson: ${lesson.title}`} onClick={e => e.target === e.currentTarget && onClose()}>
       <div className="modal-box">
         <div className="modal-header">
-          <span style={{ fontSize: '1.5rem' }}>📖</span>
+          <span style={{ fontSize: '1.5rem' }}><Icon name="book" /></span>
           <h2>{lesson.title}</h2>
           <div className="micro-lesson-timer" aria-live="polite">
-            ⏱ {seconds}s read
+            <Icon name="timer" /> {seconds}s read
           </div>
-          <button className="btn btn-ghost btn-sm modal-close" onClick={onClose} style={{ marginLeft: '8px' }} aria-label="Close lesson">✕</button>
+          <button className="btn btn-ghost btn-sm modal-close" onClick={onClose} style={{ marginLeft: '8px' }} aria-label="Close lesson"><Icon name="x" /></button>
         </div>
         <div className="modal-body">
           <MicroLessonContent markdown={lesson.body} />

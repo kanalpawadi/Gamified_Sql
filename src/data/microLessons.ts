@@ -16,10 +16,10 @@ export const microLessons: MicroLesson[] = [
 NULL means **"unknown"** — not zero, not empty string.
 
 \`\`\`sql
--- ❌ This NEVER matches anything (even if value IS null)
+-- Wrong: This NEVER matches anything (even if value IS null)
 WHERE salary = NULL
 
--- ✅ Always use IS NULL or IS NOT NULL
+-- Right: Always use IS NULL or IS NOT NULL
 WHERE salary IS NULL
 WHERE salary IS NOT NULL
 \`\`\`
@@ -55,12 +55,12 @@ GROUP BY department;   -- ← REQUIRED when mixing column + aggregate
 **The Golden Rule:** Every column in SELECT that is NOT an aggregate must appear in GROUP BY.
 
 \`\`\`sql
--- ❌ ERROR: name not in GROUP BY
+-- Wrong: name not in GROUP BY
 SELECT name, department, COUNT(*)
 FROM employees
 GROUP BY department;
 
--- ✅ Correct
+-- Correct
 SELECT department, COUNT(*)
 FROM employees
 GROUP BY department;
@@ -74,13 +74,13 @@ GROUP BY department;
     body: `## WHERE filters rows; HAVING filters groups
 
 \`\`\`sql
--- ❌ Cannot use aggregate in WHERE
+-- Wrong: Cannot use aggregate in WHERE
 SELECT department, COUNT(*)
 FROM employees
 WHERE COUNT(*) > 3        -- syntax error!
 GROUP BY department;
 
--- ✅ Use HAVING to filter after grouping
+-- Right: Use HAVING to filter after grouping
 SELECT department, COUNT(*) AS emp_count
 FROM employees
 GROUP BY department

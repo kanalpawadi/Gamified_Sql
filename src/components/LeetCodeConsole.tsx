@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { LeetCodeSchemaView } from './LeetCodeSchemaView';
 import { LeetCodeResultsView } from './LeetCodeResultsView';
 import type { QueryResult, GradingResult } from '../engine/sqlEngine';
+import { Icon } from './Icon';
 
 export interface QueryLogEntry {
   id: string;
@@ -52,7 +53,7 @@ export function LeetCodeConsole({
           className={`console-tab-btn ${activeTab === 'schema' ? 'active' : ''}`}
           onClick={() => setActiveTab('schema')}
         >
-          <span className="tab-icon">🗄️</span>
+          <span className="tab-icon"><Icon name="database" /></span>
           <span>Table Schema</span>
         </button>
 
@@ -62,11 +63,11 @@ export function LeetCodeConsole({
           className={`console-tab-btn ${activeTab === 'output' ? 'active' : ''}`}
           onClick={() => setActiveTab('output')}
         >
-          <span className="tab-icon">📊</span>
+          <span className="tab-icon"><Icon name="chart" /></span>
           <span>Test Result / Output</span>
           {gradingResult ? (
             <span className={`tab-indicator-badge ${gradingResult.passed ? 'pass' : 'fail'}`}>
-              {gradingResult.passed ? '✓ Passed' : '✗ Failed'}
+              {gradingResult.passed ? <><Icon name="check" /> Passed</> : <><Icon name="x" /> Failed</>}
             </span>
           ) : runResult ? (
             <span className="tab-indicator-badge info">• Ready</span>
@@ -80,7 +81,7 @@ export function LeetCodeConsole({
             className={`console-tab-btn ${activeTab === 'log' ? 'active' : ''}`}
             onClick={() => setActiveTab('log')}
           >
-            <span className="tab-icon">📜</span>
+            <span className="tab-icon"><Icon name="scroll" /></span>
             <span>Query Log</span>
             <span className="tab-count-badge">{queryLog.length}</span>
           </button>
@@ -112,7 +113,7 @@ export function LeetCodeConsole({
                 title="Click to load into editor"
               >
                 <div className="log-status font-mono">
-                  {entry.passed ? <span className="text-pass">✓</span> : <span className="text-fail">✗</span>}
+                  {entry.passed ? <span className="text-pass"><Icon name="check" label="Passed" /></span> : <span className="text-fail"><Icon name="x" label="Failed" /></span>}
                 </div>
                 <div className="log-code font-mono">{entry.sql}</div>
                 <div className="log-time">{entry.timestamp}</div>

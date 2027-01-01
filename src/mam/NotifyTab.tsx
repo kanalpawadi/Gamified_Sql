@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { CLASS_SECTIONS } from '../data/sections';
 import { deleteNotification, getReach, listSentNotifications, sendNotification } from '../notifications/notifyApi';
 import type { AppNotification, Reach } from '../notifications/notifyApi';
+import { Icon } from '../components/Icon';
 
 const TITLE_MAX = 80;
 const BODY_MAX = 300;
@@ -73,12 +74,12 @@ export function NotifyTab() {
 
       {loadError && (
         <div className="auth-error" role="alert">
-          ⚠️ {loadError}. If this is the first time, run migration 0013_notifications.sql in the Supabase SQL Editor.
+          <Icon name="warning" /> {loadError}. If this is the first time, run migration 0013_notifications.sql in the Supabase SQL Editor.
         </div>
       )}
 
       <div className="ledger-card card">
-        <div className="card-header"><span aria-hidden>📣</span> New message</div>
+        <div className="card-header"><span aria-hidden><Icon name="announce" /></span> New message</div>
         <div className="card-body">
           <div className="auth-field">
             <span>Start from an idea</span>

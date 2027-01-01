@@ -8,6 +8,7 @@ import {
   listStudentTests, getMyTestState, startTest, saveTestAnswers, isAttemptClosed, testMaxScore,
   testQuestionCount, questionsOf, testSizeLabel,
 } from './testsApi';
+import { Icon } from '../components/Icon';
 
 const STARTER = '-- Write your answer here\n\n';
 const AUTOSAVE_MS = 10_000;
@@ -80,12 +81,12 @@ export function InternalTestsSection({
 
   return (
     <div>
-      {error && <div className="auth-error" role="alert" style={{ marginBottom: 12 }}>⚠️ {error}</div>}
+      {error && <div className="auth-error" role="alert" style={{ marginBottom: 12 }}><Icon name="warning" /> {error}</div>}
 
       {confirmStart && (
         <div className="itest-modal-backdrop" onClick={() => !busy && setConfirmStart(null)}>
           <div className="ledger-card card itest-modal" onClick={(e) => e.stopPropagation()}>
-            <div className="card-header"><span aria-hidden>📝</span> Start “{confirmStart.title}”?</div>
+            <div className="card-header"><span aria-hidden><Icon name="test" /></span> Start “{confirmStart.title}”?</div>
             <div className="card-body">
               <ul className="itest-rules">
                 {confirmStart.mode === 'chit' ? (
@@ -122,7 +123,7 @@ export function InternalTestsSection({
             ? 'External tests (lab exam). You get one chit — create your own tables and write the queries. Results are published after your teacher reviews them.'
             : 'Internal tests set by your teacher. Results are published after your teacher reviews them.'}
         </p>
-        <button className="btn btn-ghost btn-sm" onClick={() => { setTests(null); refresh(); }}>↻ Refresh</button>
+        <button className="btn btn-ghost btn-sm" onClick={() => { setTests(null); refresh(); }}><Icon name="refresh" /> Refresh</button>
       </div>
 
       {tests === null && <div className="loading-spinner" />}
@@ -145,7 +146,7 @@ export function InternalTestsSection({
           let action: React.ReactNode = null;
           if (open) {
             statusEl = <span className="pill pill-medium">In progress</span>;
-            action = <button className="btn btn-gold btn-sm" onClick={() => begin(test)} disabled={busy}>▶ Resume test</button>;
+            action = <button className="btn btn-gold btn-sm" onClick={() => begin(test)} disabled={busy}><Icon name="play" /> Resume test</button>;
           } else if (!latest) {
             statusEl = <span className="pill pill-basic">Not started</span>;
             action = <button className="btn btn-primary btn-sm" onClick={() => setConfirmStart(test)}>Start test</button>;
@@ -163,7 +164,7 @@ export function InternalTestsSection({
             action = (
               <>
                 {action}
-                <button className="btn btn-gold btn-sm" onClick={() => setConfirmStart(test)}>↻ Retake (allowed by teacher)</button>
+                <button className="btn btn-gold btn-sm" onClick={() => setConfirmStart(test)}><Icon name="refresh" /> Retake (allowed by teacher)</button>
               </>
             );
           }
@@ -175,7 +176,7 @@ export function InternalTestsSection({
                   {statusEl}
                   <span className="text-xs text-muted">
                     {testSizeLabel(test)}
-                    {test.duration_minutes ? ` · ⏱ ${test.duration_minutes} min` : ''}
+                    {test.duration_minutes ? <>{' · '}<Icon name="timer" /> {`${test.duration_minutes} min`}</> : ''}
                   </span>
                 </div>
                 <h3 className="lab-card-title">{test.title}</h3>
@@ -334,7 +335,7 @@ function TestRunner({
       <div className="labs-wrap">
         <div className="ledger-card card ledger-success" style={{ maxWidth: 560, margin: '24px auto' }}>
           <div className="card-body" style={{ textAlign: 'center', padding: 32 }}>
-            <div style={{ fontSize: '2.6rem' }} aria-hidden>{finished === 'submitted' ? '✅' : '⏱'}</div>
+            <div style={{ fontSize: '2.6rem' }} aria-hidden>{finished === 'submitted' ? <Icon name="correct" /> : <Icon name="timer" />}</div>
             <h3 style={{ margin: '8px 0' }}>{finished === 'submitted' ? 'Test submitted' : 'Time is up'}</h3>
             <p className="text-muted">
               {finished === 'submitted'
@@ -355,19 +356,19 @@ function TestRunner({
     <div className="lab-solver">
       <div className="lab-solver-bar">
         <button className="btn btn-ghost btn-sm" onClick={async () => { await persist(false); onExit(); }}>← Save &amp; exit</button>
-        <strong className="lab-solver-title">📝 {test.title}</strong>
+        <strong className="lab-solver-title"><Icon name="test" /> {test.title}</strong>
         <span className={`itest-save itest-save-${saveState}`}>
-          {saveState === 'saving' ? 'Saving…' : saveState === 'saved' ? '✓ Saved' : saveState === 'dirty' ? 'Unsaved changes' : '⚠ Save failed — retrying'}
+          {saveState === 'saving' ? 'Saving…' : saveState === 'saved' ? <><Icon name="check" /> Saved</> : saveState === 'dirty' ? 'Unsaved changes' : <><Icon name="warning" /> Save failed — retrying</>}
         </span>
         {remaining != null && (
-          <span className={`itest-timer ${lowTime ? 'low' : ''}`} role="timer" aria-live="off">⏱ {fmtDuration(remaining)}</span>
+          <span className={`itest-timer ${lowTime ? 'low' : ''}`} role="timer" aria-live="off"><Icon name="timer" /> {fmtDuration(remaining)}</span>
         )}
         <button className="btn btn-gold btn-sm" onClick={submit} disabled={submitting}>
           {submitting ? 'Submitting…' : 'Submit test'}
         </button>
       </div>
 
-      {error && <div className="auth-error" role="alert" style={{ margin: '8px 0' }}>⚠️ {error}</div>}
+      {error && <div className="auth-error" role="alert" style={{ margin: '8px 0' }}><Icon name="warning" /> {error}</div>}
 
       {isChit && (
         <ChitWorkspace
@@ -402,7 +403,7 @@ function TestRunner({
           <div className="lab-solver-left">
             <CopyGuard className="ledger-card card">
               <div className="card-header">
-                <span aria-hidden>📋</span> Question {qIndex + 1} of {questions.length}
+                <span aria-hidden><Icon name="clipboard" /></span> Question {qIndex + 1} of {questions.length}
                 {q.topic && <span className="itest-topic" style={{ marginLeft: 8 }}>{q.topic}</span>}
                 <span className="shortcut-hint">{q.marks} mark{q.marks === 1 ? '' : 's'}</span>
               </div>
@@ -413,7 +414,7 @@ function TestRunner({
 
             {test.schema_sql.trim() && (
               <CopyGuard className="ledger-card card">
-                <div className="card-header"><span aria-hidden>🗄️</span> Database schema</div>
+                <div className="card-header"><span aria-hidden><Icon name="database" /></span> Database schema</div>
                 <div className="card-body" style={{ padding: 12 }}>
                   <LeetCodeSchemaView schemaSQL={test.schema_sql} seedSQL="" />
                 </div>
@@ -423,7 +424,7 @@ function TestRunner({
 
           <div className="lab-solver-right">
             <div className="ledger-card card" style={{ minHeight: 260 }}>
-              <div className="card-header"><span aria-hidden>✏️</span> Your answer
+              <div className="card-header"><span aria-hidden><Icon name="edit" /></span> Your answer
                 <span className="shortcut-hint">Ctrl/⌘ + Enter to save</span>
               </div>
               <SqlEditor
@@ -461,7 +462,7 @@ function ResultView({
     <div className="labs-wrap">
       <div className="lab-solver-bar">
         <button className="btn btn-ghost btn-sm" onClick={onBack}>← All tests</button>
-        <strong className="lab-solver-title">📝 {test.title} — Result</strong>
+        <strong className="lab-solver-title"><Icon name="test" /> {test.title} — Result</strong>
       </div>
 
       <div className="mam-stat-row" style={{ marginTop: 12 }}>
@@ -475,7 +476,7 @@ function ResultView({
 
       {attempt.chit && (
         <div className="ledger-card card" style={{ marginBottom: 12 }}>
-          <div className="card-header"><span aria-hidden>🎫</span> {attempt.chit.title || 'Your chit'}</div>
+          <div className="card-header"><span aria-hidden><Icon name="ticket" /></span> {attempt.chit.title || 'Your chit'}</div>
           <div className="card-body">
             {attempt.chit.statement && <p className="problem-statement xt-statement" style={{ marginTop: 0 }}>{attempt.chit.statement}</p>}
             <div className="text-xs text-muted" style={{ marginBottom: 4 }}>Your tables &amp; data</div>
@@ -497,7 +498,7 @@ function ResultView({
               <p className="problem-statement" style={{ marginTop: 0 }}>{q.prompt}</p>
               <div className="text-xs text-muted" style={{ marginBottom: 4 }}>Your answer</div>
               <pre className="itest-code">{(attempt.answers[q.id] ?? '').trim() || '— no answer —'}</pre>
-              {feedback && <p className="text-sm" style={{ marginBottom: 0 }}>💬 {feedback}</p>}
+              {feedback && <p className="text-sm" style={{ marginBottom: 0 }}><Icon name="comment" /> {feedback}</p>}
             </div>
           </div>
         );

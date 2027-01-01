@@ -18,6 +18,7 @@ import type { LabExperiment, StudentApprovalRecord } from '../lib/types';
 import { LabCreator } from './LabCreator';
 import { InternalTestsTab } from './InternalTestsTab';
 import { NotifyTab } from './NotifyTab';
+import { Icon } from '../components/Icon';
 
 export function MamDashboard() {
   const { profile, signOut } = useAuth();
@@ -44,44 +45,44 @@ export function MamDashboard() {
             className={`btn btn-sm ${tab === 'students' ? 'btn-gold' : 'btn-ghost-inv'}`}
             onClick={() => setTab('students')}
           >
-            👥 Class Ledger
+            <Icon name="users" /> Class Ledger
           </button>
           <button
             className={`btn btn-sm ${tab === 'approvals' ? 'btn-gold' : 'btn-ghost-inv'}`}
             onClick={() => setTab('approvals')}
           >
-            ✅ Accept Students
+            <Icon name="correct" /> Accept Students
             {pendingCount > 0 && <span className="badge-counter">{pendingCount}</span>}
           </button>
           <button
             className={`btn btn-sm ${tab === 'submissions' ? 'btn-gold' : 'btn-ghost-inv'}`}
             onClick={() => setTab('submissions')}
           >
-            📊 Submissions
+            <Icon name="chart" /> Submissions
           </button>
           <button
             className={`btn btn-sm ${tab === 'labs' ? 'btn-gold' : 'btn-ghost-inv'}`}
             onClick={() => setTab('labs')}
           >
-            🧪 Labs
+            <Icon name="lab" /> Labs
           </button>
           <button
             className={`btn btn-sm ${tab === 'tests' ? 'btn-gold' : 'btn-ghost-inv'}`}
             onClick={() => setTab('tests')}
           >
-            📝 Internal Tests
+            <Icon name="test" /> Internal Tests
           </button>
           <button
             className={`btn btn-sm ${tab === 'external' ? 'btn-gold' : 'btn-ghost-inv'}`}
             onClick={() => setTab('external')}
           >
-            🎫 External Tests
+            <Icon name="ticket" /> External Tests
           </button>
           <button
             className={`btn btn-sm ${tab === 'notify' ? 'btn-gold' : 'btn-ghost-inv'}`}
             onClick={() => setTab('notify')}
           >
-            📣 Notify
+            <Icon name="announce" /> Notify
           </button>
           <button className="btn btn-ghost-inv btn-sm" onClick={signOut}>Sign out</button>
         </div>
@@ -191,8 +192,8 @@ function ResetPasswordModal({
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-          <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 600 }}>🔑 Reset Student Password</h3>
-          <button className="btn btn-ghost btn-sm" onClick={onClose} style={{ padding: '2px 8px' }}>✕</button>
+          <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 600 }}><Icon name="key" /> Reset Student Password</h3>
+          <button className="btn btn-ghost btn-sm" onClick={onClose} style={{ padding: '2px 8px' }} aria-label="Close"><Icon name="x" /></button>
         </div>
 
         <p className="text-xs text-muted" style={{ marginBottom: 16, lineHeight: 1.4 }}>
@@ -220,7 +221,7 @@ function ResetPasswordModal({
                 onClick={() => setShowPassword(!showPassword)}
                 title={showPassword ? 'Hide password' : 'Show password'}
               >
-                {showPassword ? '👁️' : '🙈'}
+                {showPassword ? <Icon name="eye" /> : <Icon name="eye-off" />}
               </button>
             </div>
           </label>
@@ -232,13 +233,13 @@ function ResetPasswordModal({
               onClick={generatePassword}
               style={{ fontSize: '0.8rem', color: 'var(--gold, #d4af37)' }}
             >
-              🎲 Auto-Generate Password
+              <Icon name="dice" /> Auto-Generate Password
             </button>
           </div>
 
           {error && (
             <div className="auth-error" style={{ padding: '8px 12px', fontSize: '0.82rem', marginBottom: 12 }}>
-              ⚠️ {error}
+              <Icon name="warning" /> {error}
             </div>
           )}
 
@@ -316,9 +317,9 @@ function DeleteStudentModal({
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
           <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 700, color: '#ef4444' }}>
-            🗑️ Delete Student Account
+            <Icon name="trash" /> Delete Student Account
           </h3>
-          <button className="btn btn-ghost btn-sm" onClick={onClose} style={{ padding: '2px 8px' }}>✕</button>
+          <button className="btn btn-ghost btn-sm" onClick={onClose} style={{ padding: '2px 8px' }} aria-label="Close"><Icon name="x" /></button>
         </div>
 
         <p className="text-xs text-muted" style={{ marginBottom: 14, lineHeight: 1.5 }}>
@@ -337,12 +338,12 @@ function DeleteStudentModal({
             marginBottom: 16,
           }}
         >
-          ⚠️ <strong>Warning:</strong> This will delete all solved questions, lab submissions, XP, badges, and certificates for this account. They will be able to register fresh as a new student. This action <strong>cannot be undone</strong>.
+          <Icon name="warning" /> <strong>Warning:</strong> This will delete all solved questions, lab submissions, XP, badges, and certificates for this account. They will be able to register fresh as a new student. This action <strong>cannot be undone</strong>.
         </div>
 
         {error && (
           <div style={{ color: '#f87171', fontSize: '0.82rem', marginBottom: 12 }}>
-            ⚠️ {error}
+            <Icon name="warning" /> {error}
           </div>
         )}
 
@@ -357,7 +358,7 @@ function DeleteStudentModal({
             disabled={busy}
             style={{ background: '#dc2626', color: '#fff', fontWeight: 600, border: 'none' }}
           >
-            {busy ? 'Deleting…' : '🗑️ Confirm & Delete'}
+            {busy ? 'Deleting…' : <><Icon name="trash" />{' Confirm & Delete'}</>}
           </button>
         </div>
       </div>
@@ -483,14 +484,14 @@ function StudentApprovalsTab({ onStatusChanged }: { onStatusChanged?: () => void
           </p>
         </div>
         <div className="flex gap-8">
-          <button className="btn btn-ghost btn-sm" onClick={load}>↻ Refresh</button>
+          <button className="btn btn-ghost btn-sm" onClick={load}><Icon name="refresh" /> Refresh</button>
           {pendingCount > 0 && (
             <button
               className="btn btn-gold btn-sm"
               onClick={handleApproveAllPending}
               disabled={busyId === 'bulk'}
             >
-              {busyId === 'bulk' ? 'Approving…' : `✓ Accept All Pending (${pendingCount})`}
+              {busyId === 'bulk' ? 'Approving…' : <><Icon name="check" /> {`Accept All Pending (${pendingCount})`}</>}
             </button>
           )}
         </div>
@@ -509,7 +510,7 @@ function StudentApprovalsTab({ onStatusChanged }: { onStatusChanged?: () => void
             fontWeight: 500,
           }}
         >
-          {message.type === 'success' ? '✓ ' : '⚠️ '}
+          {message.type === 'success' ? <><Icon name="check" />{' '}</> : <><Icon name="warning" />{' '}</>}
           {message.text}
         </div>
       )}
@@ -533,20 +534,20 @@ function StudentApprovalsTab({ onStatusChanged }: { onStatusChanged?: () => void
             className={`btn btn-sm ${filter === 'pending' ? 'btn-gold' : 'btn-ghost'}`}
             onClick={() => setFilter('pending')}
           >
-            ⏳ Pending ({pendingCount})
+            <Icon name="waiting" /> Pending ({pendingCount})
           </button>
           <button
             className={`btn btn-sm ${filter === 'approved' ? 'btn-primary' : 'btn-ghost'}`}
             onClick={() => setFilter('approved')}
           >
-            ✓ Approved ({approvedCount})
+            <Icon name="check" /> Approved ({approvedCount})
           </button>
         </div>
 
         <input
           type="text"
           className="approval-search-input"
-          placeholder="🔍 Search name, PRN, section…"
+          placeholder="Search name, PRN, section…"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
@@ -583,7 +584,7 @@ function StudentApprovalsTab({ onStatusChanged }: { onStatusChanged?: () => void
                     </td>
                     <td>
                       <span className={`pill ${s.isApproved ? 'pill-approved' : 'pill-pending'}`}>
-                        {s.status === 'approved' ? '✓ Approved Student' : s.status === 'declined' ? 'Declined' : '⏳ Pending Approval'}
+                        {s.status === 'approved' ? <><Icon name="check" /> Approved Student</> : s.status === 'declined' ? 'Declined' : <><Icon name="waiting" /> Pending Approval</>}
                       </span>
                     </td>
                     <td>
@@ -595,7 +596,7 @@ function StudentApprovalsTab({ onStatusChanged }: { onStatusChanged?: () => void
                             disabled={busyId === s.id}
                             onClick={() => handleSetApproval(s, true)}
                           >
-                            {busyId === s.id ? 'Saving…' : '✓ Accept as Student'}
+                            {busyId === s.id ? 'Saving…' : <><Icon name="check" /> Accept as Student</>}
                           </button>
                         ) : (
                           <button
@@ -604,7 +605,7 @@ function StudentApprovalsTab({ onStatusChanged }: { onStatusChanged?: () => void
                             disabled={busyId === s.id}
                             onClick={() => handleSetApproval(s, false)}
                           >
-                            {busyId === s.id ? 'Saving…' : '✕ Reject Access'}
+                            {busyId === s.id ? 'Saving…' : <><Icon name="x" /> Reject Access</>}
                           </button>
                         )}
 
@@ -626,7 +627,7 @@ function StudentApprovalsTab({ onStatusChanged }: { onStatusChanged?: () => void
                             onClick={() => setResetTarget({ id: s.id, fullName: s.fullName, prn: s.prn })}
                             title="Reset password manually for this student"
                           >
-                            🔑 Reset Pass
+                            <Icon name="key" /> Reset Pass
                           </button>
                         )}
 
@@ -636,7 +637,7 @@ function StudentApprovalsTab({ onStatusChanged }: { onStatusChanged?: () => void
                           onClick={() => setDeleteTarget({ id: s.id, fullName: s.fullName, prn: s.prn })}
                           title="Permanently delete student account & data"
                         >
-                          🗑️ Delete
+                          <Icon name="trash" /> Delete
                         </button>
                       </div>
                     </td>
@@ -691,10 +692,10 @@ function StudentsTab({ onNavigateApprovals }: { onNavigateApprovals?: () => void
         <div className="flex gap-8">
           {pendingCount > 0 && onNavigateApprovals && (
             <button className="btn btn-gold btn-sm" onClick={onNavigateApprovals}>
-              ⏳ {pendingCount} Student{pendingCount > 1 ? 's' : ''} Pending Approval
+              <Icon name="waiting" /> {pendingCount} Student{pendingCount > 1 ? 's' : ''} Pending Approval
             </button>
           )}
-          <button className="btn btn-ghost btn-sm" onClick={load}>↻ Refresh</button>
+          <button className="btn btn-ghost btn-sm" onClick={load}><Icon name="refresh" /> Refresh</button>
         </div>
       </div>
 
@@ -711,7 +712,7 @@ function StudentsTab({ onNavigateApprovals }: { onNavigateApprovals?: () => void
             fontWeight: 500,
           }}
         >
-          {message.type === 'success' ? '✓ ' : '⚠️ '}
+          {message.type === 'success' ? <><Icon name="check" />{' '}</> : <><Icon name="warning" />{' '}</>}
           {message.text}
         </div>
       )}
@@ -758,7 +759,7 @@ function StudentsTab({ onNavigateApprovals }: { onNavigateApprovals?: () => void
                       </div>
                     </td>
                     <td>{r.labsCompleted}<span className="text-muted"> / {r.labsAssigned}</span></td>
-                    <td>🏅 {r.badgeCount}</td>
+                    <td><Icon name="medal" /> {r.badgeCount}</td>
                     <td className="text-xs text-muted">{r.lastActive ? new Date(r.lastActive).toLocaleDateString() : '—'}</td>
                     <td>
                       <button
@@ -767,7 +768,7 @@ function StudentsTab({ onNavigateApprovals }: { onNavigateApprovals?: () => void
                         onClick={() => setResetTarget({ id: r.id, fullName: r.fullName, prn: r.prn })}
                         title="Reset password manually for this student"
                       >
-                        🔑 Reset Pass
+                        <Icon name="key" /> Reset Pass
                       </button>
                     </td>
                   </tr>
@@ -873,14 +874,14 @@ function LabSubmissionsTab() {
           </p>
         </div>
         <div className="flex gap-8 align-center">
-          <button className="btn btn-ghost btn-sm" onClick={load}>↻ Refresh</button>
+          <button className="btn btn-ghost btn-sm" onClick={load}><Icon name="refresh" /> Refresh</button>
           <button
             className="btn btn-gold btn-sm"
             onClick={handleExport}
             disabled={!filteredRecords || filteredRecords.length === 0}
             title={`Export ${filteredRecords.length} filtered record(s) to CSV`}
           >
-            📥 Export CSV ({filteredRecords.length})
+            <Icon name="download" /> Export CSV ({filteredRecords.length})
           </button>
         </div>
       </div>
@@ -903,7 +904,7 @@ function LabSubmissionsTab() {
           {/* Experiment Select Dropdown */}
           <div className="flex align-center gap-6">
             <span style={{ fontSize: '0.85rem', fontWeight: 600, color: 'var(--gold, #c9a227)' }}>
-              🧪 Experiment:
+              <Icon name="lab" /> Experiment:
             </span>
             <select
               className="approval-search-input"
@@ -911,10 +912,10 @@ function LabSubmissionsTab() {
               value={selectedLabId}
               onChange={(e) => setSelectedLabId(e.target.value)}
             >
-              <option value="all">🌐 All Experiments ({labsList.length})</option>
+              <option value="all">All Experiments ({labsList.length})</option>
               {labsList.map((lab) => (
                 <option key={lab.id} value={lab.id}>
-                  🧪 {lab.title}
+                  {lab.title}
                 </option>
               ))}
             </select>
@@ -927,19 +928,19 @@ function LabSubmissionsTab() {
               onClick={() => setStatusFilter('active')}
               title="Show students who are attempting or completed"
             >
-              ⚡ Active ({stats.active})
+              <Icon name="zap" /> Active ({stats.active})
             </button>
             <button
               className={`btn btn-sm ${statusFilter === 'completed' ? 'btn-primary' : 'btn-ghost'}`}
               onClick={() => setStatusFilter('completed')}
             >
-              ✓ Completed ({stats.completed})
+              <Icon name="check" /> Completed ({stats.completed})
             </button>
             <button
               className={`btn btn-sm ${statusFilter === 'in_progress' ? 'btn-gold' : 'btn-ghost'}`}
               onClick={() => setStatusFilter('in_progress')}
             >
-              ⏳ In Progress ({stats.inProgress})
+              <Icon name="waiting" /> In Progress ({stats.inProgress})
             </button>
             <button
               className={`btn btn-sm ${statusFilter === 'all' ? 'btn-primary' : 'btn-ghost'}`}
@@ -955,7 +956,7 @@ function LabSubmissionsTab() {
         <input
           type="text"
           className="approval-search-input"
-          placeholder="🔍 Search name, PRN, section..."
+          placeholder="Search name, PRN, section..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           style={{ width: 220 }}
@@ -994,7 +995,7 @@ function LabSubmissionsTab() {
                     <td><strong>{r.labTitle}</strong></td>
                     <td>
                       <span className={`pill ${r.status === 'Completed' ? 'pill-easy' : r.status === 'In Progress' ? 'pill-medium' : 'pill-basic'}`}>
-                        {r.status === 'Completed' ? '✓ Completed' : r.status === 'In Progress' ? 'In Progress' : 'Not Started'}
+                        {r.status === 'Completed' ? <><Icon name="check" /> Completed</> : r.status === 'In Progress' ? 'In Progress' : 'Not Started'}
                       </span>
                     </td>
                     <td>{r.solvedCount} / {r.totalQuestions}</td>
@@ -1075,7 +1076,7 @@ function LabsTab({ mamId }: { mamId: string }) {
               <h3 className="lab-card-title">{lab.title}</h3>
               <p className="lab-card-desc">{lab.description || <span className="text-muted">No description</span>}</p>
               <p className="text-xs text-muted" style={{ marginBottom: 8 }}>
-                🏅 {lab.badge_name} · Sections: {lab.target_sections.length ? lab.target_sections.join(', ') : 'All'}
+                <Icon name="medal" /> {lab.badge_name} · Sections: {lab.target_sections.length ? lab.target_sections.join(', ') : 'All'}
               </p>
               <div className="flex gap-8" style={{ flexWrap: 'wrap' }}>
                 <button className="btn btn-ghost btn-sm" onClick={() => setMode({ kind: 'edit', lab })}>Edit</button>
