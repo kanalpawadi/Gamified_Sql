@@ -58,7 +58,7 @@ export default function AppShell() {
 
   // Signed in: a /questions/<id> link opens that question; then the address is "/".
   useEffect(() => {
-    if (!uid || !role || path === '/') return;
+    if (!uid || !role || path === '/' || path === '/privacy') return;
     if (role === 'student' && path.startsWith('/questions/')) {
       savePending({ questionId: path.slice('/questions/'.length), sql: '', title: '' });
     }
@@ -78,6 +78,11 @@ export default function AppShell() {
       setTimeoutReached(false);
     }
   }, [initializing, session, profile]);
+
+  // Open to everyone, logged in or not.
+  if (path === '/privacy') {
+    return <Suspense fallback={<FullLoader label="Loading…" />}><PublicSite path={path} /></Suspense>;
+  }
 
   if (initializing) {
     return (

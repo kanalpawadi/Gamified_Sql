@@ -177,6 +177,42 @@ function QuestionPage({ question }: { question: Question }) {
   );
 }
 
+const CONTACT = 'kanalpawadi@gmail.com';
+
+// Keep this true: update it when the site starts storing or sending something new.
+function Privacy() {
+  useTitle('Privacy | SQLQuestByKP');
+  return (
+    <div className="lp-wrap lp-text">
+      <h1>Privacy</h1>
+      <p>SQLQuestByKP is a free site for practising SQL. This page says what it keeps about you and why. Last updated: 1 January 2027.</p>
+
+      <h2>What we keep</h2>
+      <ul>
+        <li><strong>Google login:</strong> your name, email address and profile picture link, sent by Google when you log in. We never see your Google password, and we can’t open your Gmail, Drive or other Google data.</li>
+        <li><strong>College login:</strong> your name, PRN, class section and password. The password is stored in scrambled (hashed) form.</li>
+        <li><strong>Your work:</strong> the queries you run on practice questions, lab and test answers, marks, badges, certificates and when you were last active.</li>
+        <li><strong>Notifications:</strong> if you turn them on, the address your browser gives us to send them.</li>
+      </ul>
+
+      <h2>What we use it for</h2>
+      <p>To log you in, save your progress, run labs and tests, and send class notices. We don’t show ads, and we don’t sell your data.</p>
+
+      <h2>Who can see it</h2>
+      <ul>
+        <li><strong>Teachers on this site</strong> can see student accounts and work.</li>
+        <li><strong>Services that run the site:</strong> Supabase stores the data and Vercel hosts the site. Test answers can be sent to Groq, an AI service, to suggest marks. A teacher checks the marks before they are released. Fonts and the SQL engine load from Google Fonts and Cloudflare, which see your IP address.</li>
+      </ul>
+
+      <h2>On your device</h2>
+      <p>Your browser keeps your login, XP, streak and drafts, so the site works when you come back. We don’t use advertising or tracking cookies.</p>
+
+      <h2>See or delete your data</h2>
+      <p>We keep your data until your account is deleted. To see, correct or delete it, write to <a href={`mailto:${CONTACT}`}>{CONTACT}</a>. College students can also ask their teacher.</p>
+    </div>
+  );
+}
+
 export default function PublicSite({ path }: { path: string }) {
   const id = path.startsWith('/questions/') ? path.slice('/questions/'.length) : null;
   const question = id ? allQuestions.find((q) => q.id === id) : undefined;
@@ -184,7 +220,7 @@ export default function PublicSite({ path }: { path: string }) {
   return (
     <div className={`lp ${list ? 'lp-dark' : ''}`}>
       <SiteHeader />
-      <main>{question ? <QuestionPage question={question} /> : list ? <QuestionList /> : <Home />}</main>
+      <main>{path === '/privacy' ? <Privacy /> : question ? <QuestionPage question={question} /> : list ? <QuestionList /> : <Home />}</main>
       <SiteFooter />
     </div>
   );

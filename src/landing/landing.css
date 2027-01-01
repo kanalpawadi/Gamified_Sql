@@ -112,6 +112,14 @@
 .lp-one-tables { flex: 1 1 440px; min-width: 0; background: #fff; color: #1F1B16; border-radius: 10px; padding: 22px; box-sizing: border-box; }
 .lp-one-tables h2 { font-size: 20px; margin-bottom: 14px; }
 
+.lp-text { padding-top: 48px; padding-bottom: 72px; }
+.lp-text > * { max-width: 44em; }
+.lp-text h1 { font: 650 clamp(36px, 4.6vw, 50px)/1.1 var(--font-head); margin-bottom: 16px; }
+.lp-text h2 { font-size: 22px; margin: 32px 0 8px; }
+.lp-text ul { margin: 0; padding-left: 22px; }
+.lp-text li { margin: 8px 0; }
+.lp-text a { color: var(--primary); font-weight: 600; }
+
 /* Login */
 .lp-login { min-height: 100vh; display: flex; flex-wrap: wrap; background: var(--bg); color: var(--ink); font: 16px/1.55 var(--font-body); }
 .lp-login :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }

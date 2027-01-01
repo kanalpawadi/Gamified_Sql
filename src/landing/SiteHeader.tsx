@@ -35,6 +35,7 @@ export function SiteFooter() {
       <div className="lp-wrap lp-footer-row">
         <span>SQLQuestByKP</span>
         <span>Free SQL practice for everyone</span>
+        <Link to="/privacy">Privacy</Link>
         <Link to="/login/teacher">Teacher login</Link>
       </div>
     </footer>
