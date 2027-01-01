@@ -62,10 +62,9 @@
 .lp-levels h2, .lp-inside h2 { font: 600 36px/1.15 var(--font-head); }
 .lp-levels h2 { flex: 1 1 260px; }
 .lp-levels > div { flex: 999 1 560px; min-width: 0; }
-.lp-level { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 24px; padding: 22px 0; border-top: 1px solid #CFC7B8; }
-.lp-level-n { font: 600 44px/1 var(--font-head); width: 96px; color: var(--primary); }
-.lp-level-name { font-weight: 700; font-size: 20px; width: 140px; }
-.lp-level-text { flex: 1 1 280px; color: var(--soft); font-size: 17px; }
+.lp-level-n { font: 600 44px/1 var(--font-head); width: 84px; flex-shrink: 0; color: var(--primary); }
+.lp-level-name { font-weight: 700; font-size: 20px; }
+.lp-level-text { color: var(--soft); font-size: 16px; }
 .lp-inside { background: var(--primary); color: #fff; padding: 72px 0 80px; }
 .lp-inside-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 36px 48px; margin-top: 40px; }
 .lp-inside h3 { font-size: 20px; margin-bottom: 8px; }
@@ -179,7 +178,8 @@
 .lp-hero-visual img {
   display: block;
   width: 100%;
-  height: 220px;
+  height: auto;
+  aspect-ratio: 16 / 9;
   object-fit: cover;
   object-position: center;
 }
@@ -379,7 +379,7 @@
 }
 .lp-domain-art {
   width: 100%;
-  height: 210px;
+  aspect-ratio: 800 / 455;
   background: #FAF6EF;
   overflow: hidden;
   border-bottom: 1px solid var(--line);
@@ -387,10 +387,10 @@
   align-items: center;
   justify-content: center;
 }
-.lp-domain-art img, .lp-domain-svg {
+.lp-domain-art img {
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
   display: block;
 }
 .lp-domain-body {
@@ -511,19 +511,6 @@
 .lp-inspector-actions { display: flex; justify-content: flex-start; }
 
 /* Interactive Levels & Inside Cards */
-.lp-level-link {
-  text-decoration: none;
-  color: inherit;
-  border-radius: 8px;
-  padding-left: 12px;
-  padding-right: 12px;
-  transition: background 0.15s ease, transform 0.15s ease;
-}
-.lp-level-link:hover {
-  background: rgba(43, 58, 103, 0.05);
-  transform: translateX(4px);
-}
-
 .lp-inside-card {
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.12);
@@ -565,7 +552,8 @@
 .lp-login-art img {
   display: block;
   width: 100%;
-  height: 220px;
+  height: auto;
+  aspect-ratio: 16 / 9;
   object-fit: cover;
 }
 
@@ -740,10 +728,11 @@
 }
 .lp-level-link {
   display: flex;
+  color: inherit;
+  text-decoration: none;
   flex-direction: column;
   gap: 12px;
   padding: 20px 22px;
-  border-top: 0;
   border: 1px solid var(--line);
   border-left: 4px solid var(--primary);
   border-radius: 12px;
@@ -813,7 +802,8 @@
 
 @media (max-width: 600px) {
   .lp-header-actions { margin-left: auto; }
-  .lp-level-top { flex-wrap: wrap; }
+  .lp-level-top { gap: 12px; }
+  .lp-level-n { width: 62px; font-size: 34px; }
 }
 
 /* Top menu: one row on wide windows, a tidy second row for the links on small ones. */
