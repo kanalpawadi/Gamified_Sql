@@ -7,6 +7,41 @@
   <title>SQLQuestByKP — Gamified In-Browser SQL Learning Platform</title>
   <meta name="description"
     content="Master SQL interactively in your browser with real-time WASM database execution, adaptive progression, and instant feedback." />
+  <script>
+    // While a new version goes live, a file can be missing for a few seconds and
+    // the browser remembers that "missing" answer (see the /assets cache rule in
+    // vercel.json). Fetch such files again past the cache, then reload once.
+    window.repairFiles = async function () {
+      try {
+        var last = Number(sessionStorage.getItem('sqlquest-reloaded') || 0);
+        if (Math.abs(Date.now() - last) < 60000) return false;
+        sessionStorage.setItem('sqlquest-reloaded', String(Date.now()));
+      } catch (e) { return false; }
+      var own = location.origin + '/assets/';
+      var files = performance.getEntriesByType('resource')
+        .filter(function (r) { return r.name.indexOf(own) === 0 && !(r.responseStatus >= 200 && r.responseStatus < 400); })
+        .map(function (r) { return r.name; });
+      document.querySelectorAll('script[src], link[href]').forEach(function (el) {
+        var url = el.src || el.href;
+        if (url.indexOf(own) === 0) files.push(url);
+      });
+      await Promise.all(Array.from(new Set(files)).map(async function (url) {
+        for (var i = 0; i < 5; i++) {
+          try { if ((await fetch(url, { cache: 'reload' })).ok) return; } catch (e) { /* try again */ }
+          await new Promise(function (done) { setTimeout(done, 1500); });
+        }
+      }));
+      location.reload();
+      return true;
+    };
+    // Only when the site never started, so it can't interrupt someone's work.
+    addEventListener('error', function (e) {
+      var el = e.target;
+      if (!el || (el.tagName !== 'SCRIPT' && el.tagName !== 'LINK')) return;
+      var root = document.getElementById('root');
+      if ((el.src || el.href || '').indexOf(location.origin + '/assets/') === 0 && !(root && root.firstChild)) window.repairFiles();
+    }, true);
+  </script>
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="icon" type="image/png" href="/favicon.png" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
