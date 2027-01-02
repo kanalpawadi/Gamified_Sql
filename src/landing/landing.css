@@ -909,3 +909,7 @@
 }
 .lp-learn-link { color: var(--primary); font-weight: 600; }
 .lp-lesson code { -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.lp-ad { margin-top: 44px; min-height: 120px; }
+.lp-ad small { display: block; margin-bottom: 6px; color: var(--soft); font-size: 14px; }
+.lp-ad ins { display: block; }
+.lp-ad:has(ins[data-ad-status="unfilled"]) { display: none; }

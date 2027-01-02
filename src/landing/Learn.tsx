@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, Check, X } from 'lucide-react';
 import { allQuestions } from '../data/index';
 import { lessons, type Lesson } from '../data/lessons';
 import { lessonResults, type LessonResult } from '../data/lessonResults';
+import { AdSlot } from './AdSlot';
 import { usePageInfo } from './pageInfo';
 import { Link } from './SiteHeader';
 import { DOMAIN_LABEL } from './TryQuestion';
@@ -74,6 +75,8 @@ function LessonPage({ lesson }: { lesson: Lesson }) {
           );
         })}
 
+        <AdSlot />
+
         <h2>Common mistakes</h2>
         {lesson.mistakes.map((m) => (
           <section key={m.title} className="lp-mistake">
@@ -99,6 +102,7 @@ function LessonPage({ lesson }: { lesson: Lesson }) {
             );
           })}
         </ul>
+        <AdSlot />
       </article>
       <nav className="lp-lesson-nav" aria-label="Lessons">
         {prev && <Link to={`/learn/${prev.slug}`}><small><ArrowLeft size={14} aria-hidden /> Previous</small><span>{prev.name}</span></Link>}

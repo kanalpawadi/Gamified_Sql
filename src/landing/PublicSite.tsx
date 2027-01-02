@@ -252,7 +252,7 @@ function Privacy() {
   return (
     <div className="lp-wrap lp-text">
       <h1>Privacy</h1>
-      <p>SQLQuestByKP is a free site for practising SQL. This page says what it keeps about you and why. Last updated: 1 January 2027.</p>
+      <p>SQLQuestByKP is a free site for practising SQL. This page says what it keeps about you and why. Last updated: 2 January 2027.</p>
 
       <h2>What we keep</h2>
       <ul>
@@ -263,7 +263,16 @@ function Privacy() {
       </ul>
 
       <h2>What we use it for</h2>
-      <p>To log you in, save your progress, run labs and tests, and send class notices. We don’t show ads, and we don’t sell your data.</p>
+      <p>To log you in, save your progress, run labs and tests, and send class notices. We don’t sell your data.</p>
+
+      <h2>Ads</h2>
+      <p>The public lesson pages may show ads from Google AdSense, to help pay for the site. People who are logged in don’t see ads, and there are none in practice, labs, tests or teacher pages. We don’t give Google your name, PRN, email, answers or marks for ads.</p>
+      <ul>
+        <li>Third-party vendors, including Google, use cookies to serve ads based on a person’s earlier visits to this website or other websites.</li>
+        <li>Google’s advertising cookies let Google and its partners serve ads based on visits to this site and other sites on the internet.</li>
+        <li>We ask Google for non-personalised ads. These are not chosen from your past activity, but Google can still use cookies to limit repeated ads, count views and stop fraud.</li>
+        <li>You can turn off personalised ads in <a href="https://www.google.com/settings/ads">Google Ads Settings</a> or at <a href="https://www.aboutads.info/choices/">aboutads.info</a>. Google explains more in <a href="https://policies.google.com/technologies/partner-sites">how it uses data from sites like this</a>.</li>
+      </ul>
 
       <h2>Who can see it</h2>
       <ul>
@@ -272,7 +281,7 @@ function Privacy() {
       </ul>
 
       <h2>On your device</h2>
-      <p>Your browser keeps your login, XP, streak and drafts, so the site works when you come back. We don’t use advertising or tracking cookies.</p>
+      <p>Your browser keeps your login, XP, streak and drafts, so the site works when you come back. When a lesson page shows an ad, Google may also store cookies, as explained under Ads.</p>
 
       <h2>See or delete your data</h2>
       <p>We keep your data until your account is deleted. To see, correct or delete it, write to <a href={`mailto:${CONTACT}`}>{CONTACT}</a>. College students can also ask their teacher.</p>

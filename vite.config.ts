@@ -3,6 +3,7 @@ import type { Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { allQuestions } from './src/data/index';
 import { lessons } from './src/data/lessons';
+import { ADS } from './src/data/ads';
 
 // The site's public address. Change it here if the site moves to its own domain.
 const SITE = 'https://sqlquestbykp.in';
@@ -24,6 +25,20 @@ function searchFiles(): Plugin {
         fileName: 'robots.txt',
         source: `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${SITE}/sitemap.xml\n`,
       });
+    },
+  };
+}
+
+// Tells AdSense who owns the site. Does nothing until src/data/ads.ts is filled in.
+function adsOwner(): Plugin {
+  return {
+    name: 'ads-owner',
+    apply: 'build',
+    transformIndexHtml: () => ADS.publisher
+      ? [{ tag: 'meta', attrs: { name: 'google-adsense-account', content: `ca-${ADS.publisher}` }, injectTo: 'head' }]
+      : [],
+    generateBundle() {
+      if (ADS.publisher) this.emitFile({ type: 'asset', fileName: 'ads.txt', source: `google.com, ${ADS.publisher}, DIRECT, f08c47fec0942fa0\n` });
     },
   };
 }
@@ -67,7 +82,7 @@ function devApi(): Plugin {
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [react(), devApi(), searchFiles()],
+  plugins: [react(), devApi(), searchFiles(), adsOwner()],
   build: {
     target: 'esnext',
     outDir: 'dist',
