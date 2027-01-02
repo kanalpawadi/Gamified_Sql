@@ -45,12 +45,21 @@ const topicLabel = (t: string) => TOPIC_LABEL[t] ?? (t.charAt(0).toUpperCase() +
 
 const DIFFICULTIES = ['easy', 'medium', 'hard'] as const;
 
-function useTitle(title: string) {
-  useEffect(() => { document.title = title; }, [title]);
+// Title, description and main address of each page, for the browser tab and for Google.
+function usePageInfo(path: string, title: string, description: string) {
+  useEffect(() => {
+    document.title = title;
+    document.querySelector('meta[name="description"]')?.setAttribute('content', description);
+    const link = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]') ?? document.createElement('link');
+    link.rel = 'canonical';
+    link.href = 'https://sqlquestbykp.in' + path; // also when opened on the old vercel.app address
+    document.head.append(link);
+    return () => link.remove();
+  }, [path, title, description]);
 }
 
 function Home() {
-  useTitle('SQLQuestByKP: learn SQL by writing SQL');
+  usePageInfo('/', 'SQLQuestByKP: learn SQL by writing SQL', `Practise SQL free in your browser. ${allQuestions.length} questions from SELECT to window functions on three sample databases, with hints and instant checking.`);
   const hero = allQuestions.find((q) => q.id === HERO_ID) ?? allQuestions[0];
   useEffect(() => {
     const id = window.location.hash.slice(1);
@@ -132,7 +141,7 @@ function Home() {
 }
 
 function QuestionList() {
-  useTitle('SQL questions | SQLQuestByKP');
+  usePageInfo('/questions', 'SQL practice questions with sample data | SQLQuestByKP', `${allQuestions.length} SQL practice questions: easy, medium and hard. JOIN, GROUP BY, subqueries, CTEs and window functions.`);
   const [level, setLevel] = useState<'all' | Question['difficulty']>(() => {
     const p = new URLSearchParams(window.location.search).get('level');
     return p === 'easy' || p === 'medium' || p === 'hard' ? p : 'all';
@@ -228,7 +237,7 @@ function QuestionList() {
 }
 
 function QuestionPage({ question }: { question: Question }) {
-  useTitle(`${question.title} | SQLQuestByKP`);
+  usePageInfo(`/questions/${question.id}`, `${question.title} | SQLQuestByKP`, `SQL practice question (${question.difficulty}): ${question.prompt}`);
   return (
     <div className="lp-wrap lp-one">
       <Link to="/questions" className="lp-back">All questions</Link>
@@ -247,7 +256,7 @@ const CONTACT = 'kanalpawadi@gmail.com';
 
 // Keep this true: update it when the site starts storing or sending something new.
 function Privacy() {
-  useTitle('Privacy | SQLQuestByKP');
+  usePageInfo('/privacy', 'Privacy | SQLQuestByKP', 'What SQLQuestByKP keeps about you, why, and how to delete it.');
   return (
     <div className="lp-wrap lp-text">
       <h1>Privacy</h1>

@@ -1,6 +1,31 @@
 import { defineConfig, loadEnv } from 'vite';
 import type { Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
+import { allQuestions } from './src/data/index';
+
+// The site's public address. Change it here if the site moves to its own domain.
+const SITE = 'https://sqlquestbykp.in';
+
+// robots.txt and sitemap.xml tell Google which public pages exist.
+function searchFiles(): Plugin {
+  return {
+    name: 'search-files',
+    apply: 'build',
+    generateBundle() {
+      const pages = ['/', '/questions', '/privacy', ...allQuestions.map((q) => `/questions/${q.id}`)];
+      this.emitFile({
+        type: 'asset',
+        fileName: 'sitemap.xml',
+        source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((p) => `  <url><loc>${SITE}${p}</loc></url>`).join('\n')}\n</urlset>\n`,
+      });
+      this.emitFile({
+        type: 'asset',
+        fileName: 'robots.txt',
+        source: `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${SITE}/sitemap.xml\n`,
+      });
+    },
+  };
+}
 
 // Dev-only: serve the Vercel functions in /api through the Vite dev server so
 // `npm run dev` works without `vercel dev`. In production Vercel runs them.
@@ -41,7 +66,7 @@ function devApi(): Plugin {
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [react(), devApi()],
+  plugins: [react(), devApi(), searchFiles()],
   build: {
     target: 'esnext',
     outDir: 'dist',
