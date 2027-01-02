@@ -266,7 +266,7 @@ function Privacy() {
       <p>To log you in, save your progress, run labs and tests, and send class notices. We don’t sell your data.</p>
 
       <h2>Ads</h2>
-      <p>The public lesson pages may show ads from Google AdSense, to help pay for the site. People who are logged in don’t see ads, and there are none in practice, labs, tests or teacher pages. We don’t give Google your name, PRN, email, answers or marks for ads.</p>
+      <p>The public lesson pages may show ads from Google AdSense, to help pay for the site. Visitors and people logged in with Google can see them. College (PRN) students and teachers don’t see ads, and there are none in practice, labs, tests or teacher pages. We don’t give Google your name, PRN, email, answers or marks for ads.</p>
       <ul>
         <li>Third-party vendors, including Google, use cookies to serve ads based on a person’s earlier visits to this website or other websites.</li>
         <li>Google’s advertising cookies let Google and its partners serve ads based on visits to this site and other sites on the internet.</li>

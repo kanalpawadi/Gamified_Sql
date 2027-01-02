@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useAuth } from '../auth/AuthContext';
+import { PRN_EMAIL_DOMAIN } from '../lib/supabaseClient';
 import { ADS } from '../data/ads';
 
 declare global {
@@ -12,10 +13,19 @@ const adsOn = !!(ADS.publisher && ADS.slot);
 /** True once Google's ad script is in this page. Private pages must then start with a full reload. */
 export const adScriptLoaded = () => !!document.getElementById(SCRIPT_ID);
 
-/** One labelled ad. Shows nothing for signed-in people or while ads are off. */
+/** Lesson ads are for visitors and Google learners. Never for college (PRN) students or teachers. */
+export function useMaySeeAds(): boolean {
+  const { session, profile, initializing } = useAuth();
+  if (initializing) return false;
+  if (!session) return true;
+  const { app_metadata, email } = session.user;
+  return profile?.role === 'student' && app_metadata?.provider === 'google' && !email?.endsWith(`@${PRN_EMAIL_DOMAIN}`);
+}
+
+/** One labelled ad. Shows nothing while ads are off. */
 export function AdSlot() {
-  const { session, initializing } = useAuth();
-  return adsOn && !initializing && !session ? <AdUnit /> : null;
+  const maySeeAds = useMaySeeAds();
+  return adsOn && maySeeAds ? <AdUnit /> : null;
 }
 
 function AdUnit() {

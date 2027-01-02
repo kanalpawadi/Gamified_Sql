@@ -3,7 +3,7 @@ import './index.css';
 import { useAuth } from './auth/AuthContext';
 import { LoginView } from './auth/LoginView';
 import { NewYearCelebration } from './components/NewYearCelebration';
-import { adScriptLoaded } from './landing/AdSlot';
+import { adScriptLoaded, useMaySeeAds } from './landing/AdSlot';
 import { navigate, usePath } from './landing/nav';
 import { orReload } from './lib/orReload';
 import { clearPending, savePending } from './landing/pendingQuery';
@@ -62,7 +62,8 @@ export default function AppShell() {
   const onLogin = path.startsWith('/login');
   // The login page and everything behind it (practice, labs, tests, teacher
   // pages) never run with Google's ad script: start again without it.
-  const dropAds = (!!uid || onLogin) && adScriptLoaded();
+  const maySeeAds = useMaySeeAds();
+  const dropAds = (onLogin || (!!uid && !(openPage && maySeeAds))) && adScriptLoaded();
   useEffect(() => { if (dropAds) window.location.reload(); }, [dropAds]);
   useEffect(() => { if (onLogin) loadStudentApp().catch(() => {}); }, [onLogin]);
 
