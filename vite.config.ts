@@ -2,6 +2,7 @@ import { defineConfig, loadEnv } from 'vite';
 import type { Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { allQuestions } from './src/data/index';
+import { lessons } from './src/data/lessons';
 
 // The site's public address. Change it here if the site moves to its own domain.
 const SITE = 'https://sqlquestbykp.in';
@@ -12,7 +13,7 @@ function searchFiles(): Plugin {
     name: 'search-files',
     apply: 'build',
     generateBundle() {
-      const pages = ['/', '/questions', '/privacy', ...allQuestions.map((q) => `/questions/${q.id}`)];
+      const pages = ['/', '/learn', ...lessons.map((l) => `/learn/${l.slug}`), '/questions', '/privacy', ...allQuestions.map((q) => `/questions/${q.id}`)];
       this.emitFile({
         type: 'asset',
         fileName: 'sitemap.xml',

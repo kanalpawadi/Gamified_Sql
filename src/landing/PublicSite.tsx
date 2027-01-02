@@ -1,9 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { allQuestions } from '../data/index';
 import type { Question } from '../data/index';
 import { LeetCodeSchemaView } from '../components/LeetCodeSchemaView';
+import { orReload } from '../lib/orReload';
 import { useVisit } from './nav';
+import { usePageInfo } from './pageInfo';
 import { Link, SiteFooter, SiteHeader } from './SiteHeader';
 import { DOMAIN_LABEL, TryQuestion } from './TryQuestion';
 import { DomainShowcase } from './DomainShowcase';
@@ -15,6 +17,8 @@ import certificatesIcon from '../assets/images/icon-certificates.webp';
 import labsIcon from '../assets/images/icon-labs.webp';
 import testsIcon from '../assets/images/icon-tests.webp';
 import './landing.css';
+
+const Learn = lazy(orReload(() => import('./Learn')));
 
 const HERO_ID = 'i006';
 const HERO_SQL = `SELECT department, COUNT(*) AS employee_count
@@ -44,19 +48,6 @@ const TOPIC_LABEL: Record<string, string> = { cte: 'CTE', join: 'JOIN', where: '
 const topicLabel = (t: string) => TOPIC_LABEL[t] ?? (t.charAt(0).toUpperCase() + t.slice(1)).replace(/_/g, ' ');
 
 const DIFFICULTIES = ['easy', 'medium', 'hard'] as const;
-
-// Title, description and main address of each page, for the browser tab and for Google.
-function usePageInfo(path: string, title: string, description: string) {
-  useEffect(() => {
-    document.title = title;
-    document.querySelector('meta[name="description"]')?.setAttribute('content', description);
-    const link = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]') ?? document.createElement('link');
-    link.rel = 'canonical';
-    link.href = 'https://sqlquestbykp.in' + path; // also when opened on the old vercel.app address
-    document.head.append(link);
-    return () => link.remove();
-  }, [path, title, description]);
-}
 
 function Home() {
   usePageInfo('/', 'SQLQuestByKP: learn SQL by writing SQL', `Practise SQL free in your browser. ${allQuestions.length} questions from SELECT to window functions on three sample databases, with hints and instant checking.`);
@@ -98,6 +89,7 @@ function Home() {
           <span className="lp-eyebrow">Structured Learning Path</span>
           <h2>Start easy, end with window functions</h2>
           <p>Progress from foundational queries to analytical SQL used in real engineering teams.</p>
+          <p>New to SQL? <Link to="/learn" className="lp-learn-link">Read the short lessons first</Link></p>
         </div>
         <div className="lp-levels-list">
           {LEVELS.map((l) => (
@@ -296,7 +288,7 @@ export default function PublicSite({ path }: { path: string }) {
   return (
     <div className={`lp ${list ? 'lp-dark' : ''}`}>
       <SiteHeader />
-      <main>{path === '/privacy' ? <Privacy /> : question ? <QuestionPage question={question} /> : list ? <QuestionList key={visit} /> : <Home />}</main>
+      <main>{path === '/privacy' ? <Privacy /> : path === '/learn' || path.startsWith('/learn/') ? <Suspense fallback={null}><Learn path={path} /></Suspense> : question ? <QuestionPage question={question} /> : list ? <QuestionList key={visit} /> : <Home />}</main>
       <SiteFooter />
     </div>
   );

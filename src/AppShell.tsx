@@ -4,19 +4,8 @@ import { useAuth } from './auth/AuthContext';
 import { LoginView } from './auth/LoginView';
 import { NewYearCelebration } from './components/NewYearCelebration';
 import { navigate, usePath } from './landing/nav';
+import { orReload } from './lib/orReload';
 import { clearPending, savePending } from './landing/pendingQuery';
-
-// A tab opened before a new version went live asks for files that are gone.
-// Reload once to pick up the new version instead of showing a blank page.
-function orReload<T>(load: () => Promise<T>): () => Promise<T> {
-  return () => load().catch((err) => {
-    const last = Number(sessionStorage.getItem('sqlquest-reloaded') ?? 0);
-    if (Math.abs(Date.now() - last) < 60_000) throw err;
-    sessionStorage.setItem('sqlquest-reloaded', String(Date.now()));
-    window.location.reload();
-    return new Promise<T>(() => {});
-  });
-}
 
 // Visitors don't download the student app until they head for the login.
 const loadStudentApp = () => import('./App').then((m) => ({ default: m.StudentApp }));
@@ -45,6 +34,8 @@ export default function AppShell() {
   const [timeoutReached, setTimeoutReached] = useState(false);
 
   const path = usePath();
+  // Open to everyone, logged in or not.
+  const openPage = path === '/privacy' || path === '/learn' || path.startsWith('/learn/');
   const uid = session?.user?.id ?? null;
   const role = profile?.role;
   const hadSession = useRef(false);
@@ -58,14 +49,14 @@ export default function AppShell() {
 
   // Signed in: a /questions/<id> link opens that question; then the address is "/".
   useEffect(() => {
-    if (!uid || !role || path === '/' || path === '/privacy') return;
+    if (!uid || !role || path === '/' || openPage) return;
     if (role === 'student' && path.startsWith('/questions/')) {
       savePending({ questionId: path.slice('/questions/'.length), sql: '', title: '' });
     }
     navigate('/', true);
-  }, [uid, role, path]);
+  }, [uid, role, path, openPage]);
   useEffect(() => { if (role === 'mam') clearPending(); }, [role]);
-  useEffect(() => { if (uid) document.title = 'SQLQuestByKP'; }, [uid]);
+  useEffect(() => { if (uid && !openPage) document.title = 'SQLQuestByKP'; }, [uid, openPage]);
 
   const onLogin = path.startsWith('/login');
   useEffect(() => { if (onLogin) loadStudentApp().catch(() => {}); }, [onLogin]);
@@ -79,8 +70,7 @@ export default function AppShell() {
     }
   }, [initializing, session, profile]);
 
-  // Open to everyone, logged in or not.
-  if (path === '/privacy') {
+  if (openPage) {
     return <Suspense fallback={<FullLoader label="Loading…" />}><PublicSite path={path} /></Suspense>;
   }
 

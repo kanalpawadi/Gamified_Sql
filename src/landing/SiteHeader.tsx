@@ -1,4 +1,5 @@
 import type { MouseEvent, ReactNode } from 'react';
+import { useAuth } from '../auth/AuthContext';
 import { navigate, usePath } from './nav';
 import logoImg from '../assets/images/logo.webp';
 
@@ -14,6 +15,7 @@ export function Link({ to, className, children }: { to: string; className?: stri
 
 export function SiteHeader() {
   const path = usePath();
+  const signedIn = !!useAuth().session;
   return (
     <header className="lp-header">
       <div className="lp-wrap lp-header-row">
@@ -22,6 +24,8 @@ export function SiteHeader() {
           <span>SQLQuest<em>ByKP</em></span>
         </Link>
         <nav className="lp-nav" aria-label="Main">
+          <Link to="/learn" className={path.startsWith('/learn') ? 'active' : undefined}>Learn</Link>
+          {!signedIn && <>
           <Link to="/questions" className={path.startsWith('/questions') ? 'active' : undefined}>Questions</Link>
           <a href="/#domains-heading" onClick={(e) => {
             const el = document.getElementById('domains-heading');
@@ -31,12 +35,15 @@ export function SiteHeader() {
             const el = document.getElementById('inside');
             if (el) { e.preventDefault(); el.scrollIntoView({ behavior: 'smooth' }); }
           }}>Features</a>
+          </>}
         </nav>
         <div className="lp-header-actions">
-          <Link to="/login" className="lp-nav-login">Log in</Link>
-          <Link to="/login/new" className="lp-btn lp-btn-gold lp-btn-header">
-            Start free
-          </Link>
+          {signedIn ? <Link to="/" className="lp-nav-login">My page</Link> : <>
+            <Link to="/login" className="lp-nav-login">Log in</Link>
+            <Link to="/login/new" className="lp-btn lp-btn-gold lp-btn-header">
+              Start free
+            </Link>
+          </>}
         </div>
       </div>
     </header>
